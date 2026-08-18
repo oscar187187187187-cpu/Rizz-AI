@@ -250,30 +250,28 @@
     if (compressedImagesArray.length === 0) return alert('Bitte mindestens ein Bild hochladen.');
 
     generateBtn.disabled = true;
-    generateBtn.textContent = '⏳ Analysiere & Erstelle Antworten...';
+    generateBtn.textContent = '⏳ Generiere Antworten...';
     document.getElementById('resultCard').style.display = 'none';
 
     const langInstruction = lang === 'en' 
       ? 'Generate ALL options strictly in ENGLISH.' 
       : 'Generiere ALLE Optionen strikt auf DEUTSCH.';
 
-    // DER NEUE, ABSOLUT SICHERE PROMPT (Zwingt die KI zur Nutzung von XML-Tags)
     const promptText = `Du bist ein Dating-Assistent. 
-Modus: ${mode === 'chat' ? 'Antwort auf Screenshot der Konversation' : 'Erste Nachricht / Opener für Profil'}
+Modus: ${mode === 'chat' ? 'Antwort auf Konversation / Screenshot' : 'Erster Ansprechspruch (Opener) für ein Profil'}
 Intensität: ${vibeText}
 Sprache: ${langInstruction}
 Zusatz-Kontext: ${context}
 
-WICHTIGSTE REGEL FÜR DIE AUSGABE:
-Da du ein Reasoning-Modell bist, darfst du in <think> Tags vorher nachdenken und analysieren, wie du willst. 
-ABER: Deine 3 fertigen Nachrichten MÜSSEN zwingend und exakt in den folgenden Tags stehen! Alles außerhalb dieser Tags wird gelöscht.
-Schreibe in diese Tags AUSSCHLIESSLICH den Text, den der User kopieren und senden wird. Keine Anführungszeichen, keine Einleitungen!
+STRIKTE REGELN FÜR DIE AUSGABE:
+1. Generiere genau 3 verschiedene, vollständige Nachrichten, die der User direkt abschicken kann.
+2. SCHREIBE KEINERLEI PRÄFIXE oder MARKDOWN (Verboten: "Option 1:", "**Option 1:**", "* ", Anführungszeichen um den Text).
+3. SCHREIBE KEINERLEI ERKLÄRUNGEN ODER KONTEXT-BESCHREIBUNGEN (Verboten: "-> Let's try...", "(More provocative:)").
+4. Füge die 3 reinen Nachrichten EXAKT in diese HTML-Tags ein:
 
-Beispiel:
-<think> Ich analysiere das Bild... </think>
-<opt1>Das hier ist die erste Nachricht, die kopiert wird.</opt1>
-<opt2>Hier steht nur die zweite Nachricht.</opt2>
-<opt3>Und hier die dritte Nachricht.</opt3>`;
+<opt1>DEINE ERSTE REINE NACHRICHT</opt1>
+<opt2>DEINE ZWEITE REINE NACHRICHT</opt2>
+<opt3>DEINE DRITTE REINE NACHRICHT</opt3>`;
 
     try {
       const responseText = await callGroqQwenAPI(apiKey, promptText, compressedImagesArray);
@@ -287,7 +285,7 @@ Beispiel:
   });
 
   async function callGroqQwenAPI(apiKey, promptText, images) {
-    const model = 'qwen/qwen3.6-27b'; // Dein Qwen Modell auf Groq
+    const model = 'qwen/qwen3.6-27b';
     const contentArray = [{ type: 'text', text: promptText }];
 
     images.forEach(imgBase64 => {
@@ -304,7 +302,7 @@ Beispiel:
         model: model,
         messages: [{ role: 'user', content: contentArray }],
         temperature: 0.7,
-        max_tokens: 800 // Mehr Tokens erlaubt, damit es in Ruhe zu Ende "denken" kann
+        max_tokens: 2000 // Erhöht, damit KEINE Antwort mehr unvollständig abgeschnitten wird
       })
     });
 
@@ -313,46 +311,73 @@ Beispiel:
     return data.choices[0].message.content;
   }
 
-  // DIE NEUE, WASSERDICHTE FILTER-LOGIK
+  // AUTOMATISCHER BEREINIGER: Löscht Müll, Präfixe, Anführungszeichen und Pfeile
+  function cleanMessageText(rawText) {
+    if (!rawText) return "";
+    let txt = rawText.trim();
+    
+    // 1. <think> Blöcke entfernen
+    txt = txt.replace(/<think>[\s\S]*?<\/think>/gi, '');
+    
+    // 2. Erklärungen/Pfeile am Ende entfernen (z.B. "-> Let's try...", "(More provocative)")
+    txt = txt.replace(/\s*->.*$/s, '');
+    txt = txt.replace(/\s*\([^)]*(note|explanation|strategy|option|try|direct|photo)[^)]*\)$/gi, '');
+
+    // 3. Präfixe am Anfang entfernen (z.B. "* *Option 1:*", "Option 1:", "- More provocative:", "**Option 1:**")
+    txt = txt.replace(/^[\*\-\#\s]*(\*?\*?Option\s*\d+\*?\*?|Option\d+|Option\s*\d+|- [^:]+:):?\s*/i, '');
+    txt = txt.replace(/^[\*\-\#\s]+/, '');
+
+    // 4. Falls die KI die Nachricht in Anführungszeichen "..." gesetzt hat, nehmen wir NUR den Inhalt darin
+    const quoteMatch = txt.match(/^["'„“«»]([^"'„“«»]+)["'„“«»]$/);
+    if (quoteMatch) {
+      txt = quoteMatch[1];
+    } else {
+      txt = txt.replace(/^["'„“«»]+|["'„“«»]+$/g, '');
+    }
+
+    return txt.trim();
+  }
+
   function displayResults(text) {
     const card = document.getElementById('resultCard');
     const container = document.getElementById('resultContent');
     container.innerHTML = '';
 
-    let options = [];
+    let rawOptions = [];
 
-    // Wir greifen per Regex *ausschließlich* die Texte innerhalb der Tags ab.
-    // Der gesamte <think> Block wird komplett ignoriert.
+    // Extrahiere <opt1>, <opt2>, <opt3>
     const opt1Match = text.match(/<opt1>([\s\S]*?)<\/opt1>/i);
     const opt2Match = text.match(/<opt2>([\s\S]*?)<\/opt2>/i);
     const opt3Match = text.match(/<opt3>([\s\S]*?)<\/opt3>/i);
 
-    if (opt1Match && opt1Match[1].trim()) options.push(opt1Match[1].trim());
-    if (opt2Match && opt2Match[1].trim()) options.push(opt2Match[1].trim());
-    if (opt3Match && opt3Match[1].trim()) options.push(opt3Match[1].trim());
+    if (opt1Match && opt1Match[1].trim()) rawOptions.push(opt1Match[1]);
+    if (opt2Match && opt2Match[1].trim()) rawOptions.push(opt2Match[1]);
+    if (opt3Match && opt3Match[1].trim()) rawOptions.push(opt3Match[1]);
 
-    // Not-Fallback (falls die KI absolut komplett eskaliert)
-    if (options.length === 0) {
+    // Fallback falls Tags fehlen
+    if (rawOptions.length === 0) {
        let cleanText = text.includes('</think>') ? text.split('</think>')[1] : text;
        cleanText = cleanText.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-       options = cleanText.split('\n').filter(line => line.trim().length > 5).slice(-3);
+       let lines = cleanText.split('\n').map(l => l.trim()).filter(l => l.length > 5);
+       rawOptions = lines.slice(-3);
     }
 
-    // Genau 3 Optionen rendern
-    options.slice(0, 3).forEach((optText) => {
+    // Bereinige und rendere genau 3 Karten
+    const finalOptions = rawOptions.map(cleanMessageText).filter(opt => opt.length > 0);
+
+    finalOptions.slice(0, 3).forEach((optText) => {
       const box = document.createElement('div');
       box.className = 'option-card';
       
       const textDiv = document.createElement('div');
       textDiv.className = 'option-text';
-      // Wir entfernen noch Anführungszeichen, falls die KI sie in den Tags platziert hat
-      textDiv.textContent = optText.replace(/^["']|["']$/g, '').trim();
+      textDiv.textContent = optText;
       
       const btn = document.createElement('button');
       btn.className = 'copy-btn';
       btn.textContent = '📋 Kopieren';
       btn.onclick = () => {
-        navigator.clipboard.writeText(textDiv.textContent);
+        navigator.clipboard.writeText(optText);
         btn.textContent = '✅ Kopiert!';
         btn.style.background = '#4ade80';
         btn.style.color = '#000';
@@ -368,8 +393,12 @@ Beispiel:
       container.appendChild(box);
     });
 
-    card.style.display = 'block';
-    card.scrollIntoView({ behavior: 'smooth' });
+    if (finalOptions.length > 0) {
+      card.style.display = 'block';
+      card.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      alert('Konnte keine gültigen Antworten extrahieren. Bitte erneut versuchen.');
+    }
   }
 </script>
 </body>
