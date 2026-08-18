@@ -8,8 +8,6 @@
     :root {
       --bg: #0b1120;
       --card-bg: #1e293b;
-      --accent-start: #ec4899;
-      --accent-end: #8b5cf6;
       --accent-gradient: linear-gradient(135deg, #ec4899, #8b5cf6);
       --text: #f8fafc;
       --text-muted: #94a3b8;
@@ -30,24 +28,28 @@
 
     label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
     
-    input[type="password"], select {
+    input[type="password"], select, textarea {
       width: 100%; background: #0f172a; border: 1px solid var(--border);
       color: var(--text); padding: 12px; border-radius: 10px; font-size: 0.95rem; margin-bottom: 18px; transition: border 0.3s;
     }
-    input[type="password"]:focus, select:focus { outline: none; border-color: #ec4899; }
+    input[type="password"]:focus, select:focus, textarea:focus { outline: none; border-color: #ec4899; }
+    textarea { resize: vertical; min-height: 70px; }
 
     /* Drag & Drop Upload Zone */
     .drop-zone {
-      border: 2px dashed var(--border); border-radius: 12px; padding: 25px 20px; text-align: center;
-      cursor: pointer; transition: all 0.2s; background: #0f172a; margin-bottom: 20px;
+      border: 2px dashed var(--border); border-radius: 12px; padding: 22px 20px; text-align: center;
+      cursor: pointer; transition: all 0.2s; background: #0f172a; margin-bottom: 15px;
     }
     .drop-zone:hover { border-color: #ec4899; background: rgba(236, 72, 153, 0.05); }
-    #previewImg { max-width: 100%; max-height: 250px; border-radius: 8px; margin-top: 15px; display: none; margin-left: auto; margin-right: auto; }
+
+    /* Previews für mehrere Bilder */
+    .preview-grid { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; justify-content: center; }
+    .preview-thumb { width: 80px; height: 80px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
 
     /* Grid für Sprache und Modus */
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
-    /* Echter Rizz-Balken (Range Slider UI) */
+    /* Echter 5-Stufen Rizz-Balken */
     .slider-box { margin-bottom: 22px; background: #0f172a; padding: 16px; border-radius: 12px; border: 1px solid var(--border); }
     .slider-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .vibe-badge { font-weight: bold; color: #fff; background: var(--accent-gradient); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; }
@@ -64,7 +66,7 @@
       width: 22px; height: 22px; border-radius: 50%; background: #fff; cursor: pointer;
       box-shadow: 0 0 10px rgba(236, 72, 153, 0.8); border: 2px solid #ec4899;
     }
-    .slider-labels { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
+    .slider-labels { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-muted); font-weight: 500; }
 
     /* Button */
     button.generate-btn {
@@ -87,15 +89,6 @@
       border-radius: 8px; font-size: 0.85rem; cursor: pointer; width: 100%; transition: all 0.2s;
     }
     .copy-btn:hover { background: rgba(255,255,255,0.2); }
-
-    /* Live Debug / Problem-Log Konsole */
-    .log-box {
-      background: #090d16; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
-      font-family: monospace; font-size: 0.8rem; color: #38bdf8; max-height: 120px; overflow-y: auto; margin-top: 20px;
-    }
-    .log-entry { margin-bottom: 4px; }
-    .log-error { color: #f87171; }
-    .log-success { color: #4ade80; }
   </style>
 </head>
 <body>
@@ -103,20 +96,24 @@
 <div class="container">
   <div class="card">
     <h1>WIZZ AI</h1>
-    <p class="subtitle">Groq + Qwen Vision Power</p>
+    <p class="subtitle">Deep Vision Analysis + Custom Rizz</p>
 
     <!-- API Key -->
     <label for="apiKey">Groq API Key:</label>
     <input type="password" id="apiKey" placeholder="gsk_...">
 
-    <!-- Bild Upload -->
-    <label>Bild Upload:</label>
+    <!-- Mehrfach-Bild Upload -->
+    <label>Bild / Bilder Upload (Mehrere möglich):</label>
     <div class="drop-zone" onclick="document.getElementById('imageInput').click()">
       <div id="uploadIcon" style="font-size: 1.8rem; margin-bottom: 6px;">📸</div>
-      <span id="uploadSubtext">Screenshot hier ablegen oder klicken</span>
-      <input type="file" id="imageInput" accept="image/*" style="display: none;">
-      <img id="previewImg" alt="Vorschau">
+      <span id="uploadSubtext">Screenshots / Fotos hier ablegen oder klicken</span>
+      <input type="file" id="imageInput" accept="image/*" multiple style="display: none;">
     </div>
+    <div class="preview-grid" id="previewGrid"></div>
+
+    <!-- Zusatz-Kontext -->
+    <label for="contextInput">Zusatz-Infos / Bio / Hobbys (Optional):</label>
+    <textarea id="contextInput" placeholder="Z.B. Sie steht auf Gym, Reisen, 21 Jahre alt, Bio sagt 'Suche jemanden für Partner-Workouts'..."></textarea>
 
     <!-- Modus & Sprache -->
     <div class="grid-2">
@@ -136,28 +133,23 @@
       </div>
     </div>
 
-    <!-- Echter Rizz-Balken -->
+    <!-- 5-Stufen Rizz-Balken -->
     <div class="slider-box">
       <div class="slider-header">
         <label style="margin: 0;">Rizz-Intensität</label>
-        <span class="vibe-badge" id="vibeLabel">2 - Casual & Smooth</span>
+        <span class="vibe-badge" id="vibeLabel">3 - Charmant & Smooth</span>
       </div>
-      <input type="range" class="range-bar" id="vibeSlider" min="1" max="4" value="2">
+      <input type="range" class="range-bar" id="vibeSlider" min="1" max="5" value="3">
       <div class="slider-labels">
-        <span>Lieb</span>
-        <span>Casual</span>
-        <span>Flirty</span>
-        <span>Frech</span>
+        <span>1: Süß</span>
+        <span>2: Casual</span>
+        <span>3: Charmant</span>
+        <span>4: Flirty</span>
+        <span>5: Max Rizz</span>
       </div>
     </div>
 
     <button class="generate-btn" id="generateBtn">🚀 Rizz Generieren</button>
-
-    <!-- Live Debug Log unten -->
-    <label style="margin-top: 20px; margin-bottom: 5px;">Status / Debug Log:</label>
-    <div class="log-box" id="logBox">
-      <div class="log-entry">Bereit. Bitte Bild hochladen und Groq Key eintragen.</div>
-    </div>
   </div>
 
   <!-- Ergebnis Bereich -->
@@ -170,22 +162,23 @@
 <script>
   const apiKeyInput = document.getElementById('apiKey');
   const imageInput = document.getElementById('imageInput');
-  const previewImg = document.getElementById('previewImg');
+  const previewGrid = document.getElementById('previewGrid');
   const uploadSubtext = document.getElementById('uploadSubtext');
+  const contextInput = document.getElementById('contextInput');
   const generateBtn = document.getElementById('generateBtn');
   const vibeSlider = document.getElementById('vibeSlider');
   const vibeLabel = document.getElementById('vibeLabel');
   const langSelect = document.getElementById('langSelect');
-  const logBox = document.getElementById('logBox');
 
+  // 5 Stufen Beschreibungen
   const vibeNames = {
-    1: "1 - Süß & Respektvoll",
-    2: "2 - Casual & Smooth",
-    3: "3 - Flirty & Charmant",
-    4: "4 - Frech & Offensiv"
+    1: "1 - Süß & Nett",
+    2: "2 - Casual & Lockere Vibes",
+    3: "3 - Charmant & Smooth",
+    4: "4 - Flirty & Provokant",
+    5: "5 - Maximum Rizz / Extrem Frech"
   };
 
-  // Balken Farb-Füllung dynamisch anpassen
   function updateSliderFill() {
     const val = (vibeSlider.value - vibeSlider.min) / (vibeSlider.max - vibeSlider.min) * 100;
     vibeSlider.style.background = `linear-gradient(to right, #ec4899 0%, #8b5cf6 ${val}%, #1e293b ${val}%)`;
@@ -195,39 +188,38 @@
   vibeSlider.addEventListener('input', updateSliderFill);
   updateSliderFill();
 
-  // Einstellungen aus Speicher laden
   if (localStorage.getItem('wizz_groq_key')) apiKeyInput.value = localStorage.getItem('wizz_groq_key');
   if (localStorage.getItem('wizz_lang')) langSelect.value = localStorage.getItem('wizz_lang');
 
   apiKeyInput.addEventListener('input', () => localStorage.setItem('wizz_groq_key', apiKeyInput.value));
   langSelect.addEventListener('change', () => localStorage.setItem('wizz_lang', langSelect.value));
 
-  let currentCompressedBase64 = null;
+  let compressedImagesArray = [];
 
-  function log(msg, type = 'info') {
-    const div = document.createElement('div');
-    div.className = `log-entry ${type === 'error' ? 'log-error' : type === 'success' ? 'log-success' : ''}`;
-    div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
-    logBox.appendChild(div);
-    logBox.scrollTop = logBox.scrollHeight;
-  }
-
-  // Bild auswählen & komprimieren
+  // Mehrfach-Bild Upload & Previews
   imageInput.addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+    const files = Array.from(e.target.files);
+    if (!files || files.length === 0) return;
 
-    log(`Lade Bild (${(file.size / 1024 / 1024).toFixed(2)} MB)...`);
+    compressedImagesArray = [];
+    previewGrid.innerHTML = '';
+    uploadSubtext.textContent = '⏳ Verarbeite Bilder...';
 
     try {
-      currentCompressedBase64 = await compressImage(file, 1024, 1024, 0.85);
-      previewImg.src = currentCompressedBase64;
-      previewImg.style.display = 'block';
-      uploadSubtext.textContent = `✅ Bild geladen: ${file.name}`;
+      for (const file of files) {
+        const compressed = await compressImage(file, 1024, 1024, 0.85);
+        compressedImagesArray.push(compressed);
+
+        const img = document.createElement('img');
+        img.src = compressed;
+        img.className = 'preview-thumb';
+        previewGrid.appendChild(img);
+      }
+      uploadSubtext.textContent = `✅ ${files.length} Bild(er) geladen`;
       uploadSubtext.style.color = '#4ade80';
-      log('Bild erfolgreich für Groq komprimiert.', 'success');
     } catch (err) {
-      log(`Fehler bei der Bildverarbeitung: ${err.message}`, 'error');
+      alert("Fehler bei der Bildverarbeitung.");
+      uploadSubtext.textContent = "Fehler beim Laden";
     }
   });
 
@@ -256,64 +248,76 @@
     });
   }
 
-  // Generierung starten
+  // Generieren mit gründlicher Tiefenanalyse im Prompt
   generateBtn.addEventListener('click', async () => {
     const apiKey = apiKeyInput.value.trim();
     const mode = document.getElementById('mode').value;
     const lang = langSelect.value;
     const vibeText = vibeNames[vibeSlider.value];
+    const context = contextInput.value.trim();
 
-    if (!apiKey) {
-      log('FEHLER: Kein Groq API Key eingegeben!', 'error');
-      alert('Bitte Groq API Key eintragen.');
-      return;
-    }
-    if (!currentCompressedBase64) {
-      log('FEHLER: Kein Bild ausgewählt!', 'error');
-      alert('Bitte zuerst ein Bild hochladen.');
-      return;
-    }
+    if (!apiKey) return alert('Bitte Groq API Key eintragen.');
+    if (compressedImagesArray.length === 0) return alert('Bitte mindestens ein Bild hochladen.');
 
     generateBtn.disabled = true;
-    generateBtn.textContent = '⏳ Sendet an Groq (Qwen)...';
+    generateBtn.textContent = '🔍 Analysiere Bilder & Details...';
     document.getElementById('resultCard').style.display = 'none';
-
-    log(`Starte Anforderung via Groq (Qwen Vision)... [Sprache: ${lang.toUpperCase()}]`);
 
     const langInstruction = lang === 'en' 
       ? 'Generate ALL responses strictly in ENGLISH.' 
       : 'Generiere ALLE Antworten strikt auf DEUTSCH.';
 
-    const promptText = `Du bist Wizz AI, ein Top-Dating-Coach. Analysiere das Bild.
+    // Prompt zwingt Qwen zu extrem genauer Tiefenprüfung ohne Denkmüll auszugeben
+    const promptText = `Du bist Wizz AI, ein Elite-Dating-Coach.
+    
+ANALYSE-ANWEISUNG:
+Untersuche die hochgeladenen Bilder extrem gründlich und detailliert.
+Achte exakt auf:
+- Den Hintergrund (Ort, Natur, Zimmer, Urlaubsspot, Poster, Gegenstände)
+- Die Kleidung, Vibes, Aktivitäten, Marken oder Gestik
+- Den Text im Screenshot (Chatverlauf, Bio, Fragen, Namen)
+Mache KEINE Voreiligen Fehler oder falschen Annahmen. Überprüfe alles genau!
+
+EINSTELLUNGEN:
 Modus: ${mode === 'chat' ? 'Antwort auf Screenshot' : 'Erste Nachricht / Opener für Profil'}
-Vibe-Level: ${vibeText}
+Rizz-Intensität: ${vibeText}
+Zusatz-Kontext: ${context || 'Keiner angegeben'}
 Sprache: ${langInstruction}
 
-STRIKTE REGELN FÜR DIE AUSGABE:
-Erstelle genau 3 verschiedene Antwortoptionen.
-Gib AUSSCHLIESSLICH die reinen Nachrichten aus.
-KEINE Einleitungen, KEINE Erklärungen, KEINE Anführungszeichen.
-Trenne die 3 Optionen EXAKT mit dem Symbol "|||".
+STRIKTE FORMAT-REGELN FOR DIE AUSGABE:
+Erstelle genau 3 verschiedene, kreative Antwortoptionen.
+Gib EXKLUSIV die reinen Nachrichten aus, die man direkt kopieren kann.
+KEINE Gedanken, KEINE Erklärungen, KEINE Einleitungen, KEINE Anführungszeichen.
+Trenne die 3 Nachrichten EXAKT mit dem Symbol "|||".
 
-Beispiel für Format:
+Beispiel-Format:
 Erste Option text|||Zweite Option text|||Dritte Option text`;
 
     try {
-      const responseText = await callGroqQwenAPI(apiKey, promptText, currentCompressedBase64);
-      log('Antwort von Groq empfangen!', 'success');
+      const responseText = await callGroqQwenAPI(apiKey, promptText, compressedImagesArray);
       displayResults(responseText);
     } catch (err) {
-      log(`API FEHLER: ${err.message}`, 'error');
+      alert(`Fehler: ${err.message}`);
     } finally {
       generateBtn.disabled = false;
       generateBtn.textContent = '🚀 Rizz Generieren';
     }
   });
 
-  // Nur noch Groq mit Qwen 3.6 27B
-  async function callGroqQwenAPI(apiKey, promptText, base64Image) {
+  // Call Groq API mit Qwen 3.6 27B & Mehrfach-Bildern
+  async function callGroqQwenAPI(apiKey, promptText, images) {
     const model = 'qwen/qwen3.6-27b';
-    log(`Nutze Modell: ${model}...`);
+
+    const contentArray = [
+      { type: 'text', text: promptText }
+    ];
+
+    images.forEach(imgBase64 => {
+      contentArray.push({
+        type: 'image_url',
+        image_url: { url: imgBase64 }
+      });
+    });
 
     const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
@@ -326,14 +330,11 @@ Erste Option text|||Zweite Option text|||Dritte Option text`;
         messages: [
           {
             role: 'user',
-            content: [
-              { type: 'text', text: promptText },
-              { type: 'image_url', image_url: { url: base64Image } }
-            ]
+            content: contentArray
           }
         ],
-        temperature: 0.8,
-        max_tokens: 350
+        temperature: 0.75,
+        max_tokens: 400
       })
     });
 
@@ -345,7 +346,7 @@ Erste Option text|||Zweite Option text|||Dritte Option text`;
     return data.choices[0].message.content;
   }
 
-  // Antworten darstellen (Reiner Text)
+  // Reiner Text + Original Kopier-Funktion
   function displayResults(text) {
     const card = document.getElementById('resultCard');
     const container = document.getElementById('resultContent');
