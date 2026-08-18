@@ -8,7 +8,8 @@
     :root {
       --bg: #0b1120;
       --card-bg: #1e293b;
-      --accent: #ec4899;
+      --accent-start: #ec4899;
+      --accent-end: #8b5cf6;
       --accent-gradient: linear-gradient(135deg, #ec4899, #8b5cf6);
       --text: #f8fafc;
       --text-muted: #94a3b8;
@@ -17,120 +18,131 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background-color: var(--bg); color: var(--text); padding: 20px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 550px; display: flex; flex-direction: column; gap: 20px; }
+    .container { width: 100%; max-width: 580px; display: flex; flex-direction: column; gap: 20px; }
     
     .card { 
       background-color: var(--card-bg); border: 1px solid var(--border); 
       border-radius: 16px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     }
     
-    h1 { font-size: 1.6rem; text-align: center; margin-bottom: 5px; background: var(--accent-gradient); -webkit-background-clip: text; color: transparent; }
+    h1 { font-size: 1.7rem; text-align: center; margin-bottom: 5px; background: var(--accent-gradient); -webkit-background-clip: text; color: transparent; font-weight: 800; }
     p.subtitle { text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; }
 
-    label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
     
-    /* Moderne Inputs */
-    input[type="password"], select, textarea {
+    input[type="password"], select {
       width: 100%; background: #0f172a; border: 1px solid var(--border);
-      color: var(--text); padding: 12px; border-radius: 10px; font-size: 0.95rem; margin-bottom: 20px; transition: border 0.3s;
+      color: var(--text); padding: 12px; border-radius: 10px; font-size: 0.95rem; margin-bottom: 18px; transition: border 0.3s;
     }
-    input[type="password"]:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    input[type="password"]:focus, select:focus { outline: none; border-color: #ec4899; }
 
-    /* Drag & Drop Zone */
+    /* Drag & Drop Upload Zone */
     .drop-zone {
-      border: 2px dashed var(--border); border-radius: 12px; padding: 30px 20px; text-align: center;
+      border: 2px dashed var(--border); border-radius: 12px; padding: 25px 20px; text-align: center;
       cursor: pointer; transition: all 0.2s; background: #0f172a; margin-bottom: 20px;
     }
-    .drop-zone:hover { border-color: var(--accent); background: rgba(236, 72, 153, 0.05); }
+    .drop-zone:hover { border-color: #ec4899; background: rgba(236, 72, 153, 0.05); }
     #previewImg { max-width: 100%; max-height: 250px; border-radius: 8px; margin-top: 15px; display: none; margin-left: auto; margin-right: auto; }
 
-    /* Der Slider (Regler) */
-    .slider-container { margin-bottom: 25px; }
-    .slider-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .vibe-value { font-weight: bold; color: #fff; background: var(--border); padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; }
-    
-    input[type="range"] {
-      -webkit-appearance: none; width: 100%; height: 6px; background: var(--border); border-radius: 5px; outline: none; margin-bottom: 10px;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%;
-      background: var(--accent); cursor: pointer; box-shadow: 0 0 10px rgba(236, 72, 153, 0.5);
-    }
-    .slider-labels { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); }
+    /* Grid für Sprache und Modus */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
-    /* Main Button */
+    /* Echter Rizz-Balken (Range Slider UI) */
+    .slider-box { margin-bottom: 22px; background: #0f172a; padding: 16px; border-radius: 12px; border: 1px solid var(--border); }
+    .slider-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .vibe-badge { font-weight: bold; color: #fff; background: var(--accent-gradient); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; }
+
+    .range-bar {
+      -webkit-appearance: none; width: 100%; height: 10px; border-radius: 5px; outline: none;
+      background: #1e293b; transition: background 0.1s; margin-bottom: 8px;
+    }
+    .range-bar::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%;
+      background: #fff; cursor: pointer; box-shadow: 0 0 10px rgba(236, 72, 153, 0.8); border: 2px solid #ec4899;
+    }
+    .range-bar::-moz-range-thumb {
+      width: 22px; height: 22px; border-radius: 50%; background: #fff; cursor: pointer;
+      box-shadow: 0 0 10px rgba(236, 72, 153, 0.8); border: 2px solid #ec4899;
+    }
+    .slider-labels { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
+
+    /* Button */
     button.generate-btn {
       width: 100%; background: var(--accent-gradient); color: white; border: none;
-      padding: 16px; font-weight: bold; border-radius: 12px; cursor: pointer; font-size: 1.1rem; 
-      transition: transform 0.1s, box-shadow 0.2s; box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+      padding: 16px; font-weight: bold; border-radius: 12px; cursor: pointer; font-size: 1.05rem; 
+      transition: transform 0.1s, opacity 0.2s; box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
     }
-    button.generate-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(236, 72, 153, 0.4); }
+    button.generate-btn:hover { opacity: 0.95; transform: translateY(-1px); }
     button.generate-btn:disabled { background: var(--border); cursor: not-allowed; transform: none; box-shadow: none; color: #64748b; }
 
-    /* Ergebnisse - Clean & Kopierbar */
+    /* Ergebnisse UI */
     .option-card {
       background: #0f172a; border: 1px solid var(--border); border-radius: 12px; 
-      padding: 16px; margin-bottom: 15px; position: relative; transition: border 0.2s;
+      padding: 16px; margin-bottom: 12px; position: relative;
     }
-    .option-card:hover { border-color: var(--text-muted); }
-    .option-text { font-size: 1rem; line-height: 1.5; margin-bottom: 15px; color: #fff; white-space: pre-wrap; }
+    .option-text { font-size: 1rem; line-height: 1.5; margin-bottom: 12px; color: #fff; white-space: pre-wrap; }
     
     .copy-btn {
       background: rgba(255,255,255,0.1); border: none; color: #fff; padding: 8px 12px; 
-      border-radius: 8px; font-size: 0.85rem; cursor: pointer; width: 100%; transition: background 0.2s;
+      border-radius: 8px; font-size: 0.85rem; cursor: pointer; width: 100%; transition: all 0.2s;
     }
     .copy-btn:hover { background: rgba(255,255,255,0.2); }
 
-    /* API Settings Toggle */
-    .api-settings { display: none; background: #0f172a; padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid var(--border); }
-    .toggle-settings { color: var(--text-muted); font-size: 0.8rem; text-align: center; cursor: pointer; margin-bottom: 15px; text-decoration: underline; }
-
+    /* Live Debug / Problem-Log Konsole */
+    .log-box {
+      background: #090d16; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      font-family: monospace; font-size: 0.8rem; color: #38bdf8; max-height: 120px; overflow-y: auto; margin-top: 20px;
+    }
+    .log-entry { margin-bottom: 4px; }
+    .log-error { color: #f87171; }
+    .log-success { color: #4ade80; }
   </style>
 </head>
 <body>
 
 <div class="container">
   <div class="card">
-    <h1>Wizz AI</h1>
-    <p class="subtitle">Screenshots rein. Perfekte Antworten raus.</p>
+    <h1>WIZZ AI</h1>
+    <p class="subtitle">Groq + Qwen Vision Power</p>
 
-    <!-- Versteckte API Einstellungen -->
-    <div class="toggle-settings" onclick="document.getElementById('apiSettings').style.display = document.getElementById('apiSettings').style.display === 'block' ? 'none' : 'block'">
-      ⚙️ API Einstellungen anzeigen/verstecken
-    </div>
-    
-    <div class="api-settings" id="apiSettings">
-      <label for="provider">Anbieter:</label>
-      <select id="provider">
-        <option value="groq">Groq API</option>
-        <option value="hf">Hugging Face API</option>
-      </select>
-      <label for="apiKey">API Key:</label>
-      <input type="password" id="apiKey" placeholder="gsk_... oder hf_...">
-    </div>
+    <!-- API Key -->
+    <label for="apiKey">Groq API Key:</label>
+    <input type="password" id="apiKey" placeholder="gsk_...">
 
     <!-- Bild Upload -->
+    <label>Bild Upload:</label>
     <div class="drop-zone" onclick="document.getElementById('imageInput').click()">
-      <div id="uploadText" style="font-size: 1.5rem; margin-bottom: 10px;">📸</div>
-      <span id="uploadSubtext">Klicken oder Bild hier ablegen</span>
+      <div id="uploadIcon" style="font-size: 1.8rem; margin-bottom: 6px;">📸</div>
+      <span id="uploadSubtext">Screenshot hier ablegen oder klicken</span>
       <input type="file" id="imageInput" accept="image/*" style="display: none;">
       <img id="previewImg" alt="Vorschau">
     </div>
 
-    <!-- Modus Dropdown -->
-    <label for="mode">Situation:</label>
-    <select id="mode">
-      <option value="chat">Chat-Antwort (Screenshot von Konversation)</option>
-      <option value="opener">Opener (Screenshot von Profil/Bio)</option>
-    </select>
-
-    <!-- Der Slider -->
-    <div class="slider-container">
-      <div class="slider-header">
-        <label style="margin: 0;">Rizz-Level / Vibe</label>
-        <span class="vibe-value" id="vibeLabel">2 - Casual & Smooth</span>
+    <!-- Modus & Sprache -->
+    <div class="grid-2">
+      <div>
+        <label for="langSelect">Sprache / Language:</label>
+        <select id="langSelect">
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="en">🇬🇧 English</option>
+        </select>
       </div>
-      <input type="range" id="vibeSlider" min="1" max="4" value="2">
+      <div>
+        <label for="mode">Modus:</label>
+        <select id="mode">
+          <option value="chat">Chat-Antwort</option>
+          <option value="opener">Profil-Opener</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Echter Rizz-Balken -->
+    <div class="slider-box">
+      <div class="slider-header">
+        <label style="margin: 0;">Rizz-Intensität</label>
+        <span class="vibe-badge" id="vibeLabel">2 - Casual & Smooth</span>
+      </div>
+      <input type="range" class="range-bar" id="vibeSlider" min="1" max="4" value="2">
       <div class="slider-labels">
         <span>Lieb</span>
         <span>Casual</span>
@@ -140,25 +152,31 @@
     </div>
 
     <button class="generate-btn" id="generateBtn">🚀 Rizz Generieren</button>
+
+    <!-- Live Debug Log unten -->
+    <label style="margin-top: 20px; margin-bottom: 5px;">Status / Debug Log:</label>
+    <div class="log-box" id="logBox">
+      <div class="log-entry">Bereit. Bitte Bild hochladen und Groq Key eintragen.</div>
+    </div>
   </div>
 
   <!-- Ergebnis Bereich -->
   <div class="card" id="resultCard" style="display: none;">
-    <h2 style="font-size: 1.2rem; margin-bottom: 15px; color: #fff;">Deine Optionen:</h2>
+    <h2 style="font-size: 1.2rem; margin-bottom: 15px; color: #fff;">Antworten:</h2>
     <div id="resultContent"></div>
   </div>
 </div>
 
 <script>
-  // Speicher und Setup
   const apiKeyInput = document.getElementById('apiKey');
-  const providerSelect = document.getElementById('provider');
   const imageInput = document.getElementById('imageInput');
   const previewImg = document.getElementById('previewImg');
   const uploadSubtext = document.getElementById('uploadSubtext');
   const generateBtn = document.getElementById('generateBtn');
   const vibeSlider = document.getElementById('vibeSlider');
   const vibeLabel = document.getElementById('vibeLabel');
+  const langSelect = document.getElementById('langSelect');
+  const logBox = document.getElementById('logBox');
 
   const vibeNames = {
     1: "1 - Süß & Respektvoll",
@@ -167,22 +185,39 @@
     4: "4 - Frech & Offensiv"
   };
 
-  vibeSlider.addEventListener('input', (e) => {
-    vibeLabel.textContent = vibeNames[e.target.value];
-  });
+  // Balken Farb-Füllung dynamisch anpassen
+  function updateSliderFill() {
+    const val = (vibeSlider.value - vibeSlider.min) / (vibeSlider.max - vibeSlider.min) * 100;
+    vibeSlider.style.background = `linear-gradient(to right, #ec4899 0%, #8b5cf6 ${val}%, #1e293b ${val}%)`;
+    vibeLabel.textContent = vibeNames[vibeSlider.value];
+  }
 
-  if (localStorage.getItem('wizz_api_key')) apiKeyInput.value = localStorage.getItem('wizz_api_key');
-  if (localStorage.getItem('wizz_provider')) providerSelect.value = localStorage.getItem('wizz_provider');
+  vibeSlider.addEventListener('input', updateSliderFill);
+  updateSliderFill();
 
-  apiKeyInput.addEventListener('input', () => localStorage.setItem('wizz_api_key', apiKeyInput.value));
-  providerSelect.addEventListener('change', () => localStorage.setItem('wizz_provider', providerSelect.value));
+  // Einstellungen aus Speicher laden
+  if (localStorage.getItem('wizz_groq_key')) apiKeyInput.value = localStorage.getItem('wizz_groq_key');
+  if (localStorage.getItem('wizz_lang')) langSelect.value = localStorage.getItem('wizz_lang');
+
+  apiKeyInput.addEventListener('input', () => localStorage.setItem('wizz_groq_key', apiKeyInput.value));
+  langSelect.addEventListener('change', () => localStorage.setItem('wizz_lang', langSelect.value));
 
   let currentCompressedBase64 = null;
 
-  // Bild Komprimierung (Gleiche funktionierende Logik wie davor)
+  function log(msg, type = 'info') {
+    const div = document.createElement('div');
+    div.className = `log-entry ${type === 'error' ? 'log-error' : type === 'success' ? 'log-success' : ''}`;
+    div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+    logBox.appendChild(div);
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+
+  // Bild auswählen & komprimieren
   imageInput.addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
+
+    log(`Lade Bild (${(file.size / 1024 / 1024).toFixed(2)} MB)...`);
 
     try {
       currentCompressedBase64 = await compressImage(file, 1024, 1024, 0.85);
@@ -190,8 +225,9 @@
       previewImg.style.display = 'block';
       uploadSubtext.textContent = `✅ Bild geladen: ${file.name}`;
       uploadSubtext.style.color = '#4ade80';
+      log('Bild erfolgreich für Groq komprimiert.', 'success');
     } catch (err) {
-      alert("Fehler beim Bild laden.");
+      log(`Fehler bei der Bildverarbeitung: ${err.message}`, 'error');
     }
   });
 
@@ -220,125 +256,113 @@
     });
   }
 
-  // Generieren (Mit striktem Prompt ohne "Gelaber")
+  // Generierung starten
   generateBtn.addEventListener('click', async () => {
     const apiKey = apiKeyInput.value.trim();
-    const provider = providerSelect.value;
     const mode = document.getElementById('mode').value;
-    const vibeLevel = vibeSlider.value;
-    const vibeText = vibeNames[vibeLevel];
+    const lang = langSelect.value;
+    const vibeText = vibeNames[vibeSlider.value];
 
-    if (!apiKey) return alert('Bitte API Key in den Einstellungen eintragen.');
-    if (!currentCompressedBase64) return alert('Bitte zuerst ein Bild hochladen.');
+    if (!apiKey) {
+      log('FEHLER: Kein Groq API Key eingegeben!', 'error');
+      alert('Bitte Groq API Key eintragen.');
+      return;
+    }
+    if (!currentCompressedBase64) {
+      log('FEHLER: Kein Bild ausgewählt!', 'error');
+      alert('Bitte zuerst ein Bild hochladen.');
+      return;
+    }
 
     generateBtn.disabled = true;
-    generateBtn.textContent = '⏳ Wird generiert...';
+    generateBtn.textContent = '⏳ Sendet an Groq (Qwen)...';
     document.getElementById('resultCard').style.display = 'none';
 
-    // Dieser Prompt zwingt die KI, NUR Text auszuspucken. Keine Formatierung, keine Erklärungen.
-    const promptText = `Du bist ein Dating-Assistent. Analysiere das Bild.
-Modus: ${mode}
+    log(`Starte Anforderung via Groq (Qwen Vision)... [Sprache: ${lang.toUpperCase()}]`);
+
+    const langInstruction = lang === 'en' 
+      ? 'Generate ALL responses strictly in ENGLISH.' 
+      : 'Generiere ALLE Antworten strikt auf DEUTSCH.';
+
+    const promptText = `Du bist Wizz AI, ein Top-Dating-Coach. Analysiere das Bild.
+Modus: ${mode === 'chat' ? 'Antwort auf Screenshot' : 'Erste Nachricht / Opener für Profil'}
 Vibe-Level: ${vibeText}
+Sprache: ${langInstruction}
 
-WICHTIGSTE REGEL:
-Erstelle exakt 3 verschiedene Antwortmöglichkeiten.
-Gib AUSSCHLIESSLICH die reinen Nachrichten aus, die der User kopieren kann.
-KEINE Einleitungen wie "Hier sind deine Optionen".
-KEINE Erklärungen. KEINE Hashtags. KEINE Anführungszeichen am Anfang/Ende.
-Trenne die 3 Nachrichten EXAKT mit dem Symbol "|||" voneinander. Schreibe sonst nichts.
+STRIKTE REGELN FÜR DIE AUSGABE:
+Erstelle genau 3 verschiedene Antwortoptionen.
+Gib AUSSCHLIESSLICH die reinen Nachrichten aus.
+KEINE Einleitungen, KEINE Erklärungen, KEINE Anführungszeichen.
+Trenne die 3 Optionen EXAKT mit dem Symbol "|||".
 
-Beispiel für die erlaubte Ausgabe:
-Hey, cooler Hund!|||Lass uns mal Kaffee trinken.|||Wow, schönes Bild!`;
+Beispiel für Format:
+Erste Option text|||Zweite Option text|||Dritte Option text`;
 
     try {
-      let responseText = "";
-      if (provider === 'groq') {
-        responseText = await callGroqAPI(apiKey, promptText, currentCompressedBase64);
-      } else {
-        responseText = await callHuggingFaceAPI(apiKey, promptText, currentCompressedBase64);
-      }
+      const responseText = await callGroqQwenAPI(apiKey, promptText, currentCompressedBase64);
+      log('Antwort von Groq empfangen!', 'success');
       displayResults(responseText);
     } catch (err) {
-      alert(`Fehler: ${err.message}`);
+      log(`API FEHLER: ${err.message}`, 'error');
     } finally {
       generateBtn.disabled = false;
       generateBtn.textContent = '🚀 Rizz Generieren';
     }
   });
 
-  // Qwen ganz nach oben gesetzt, da es bei dir am besten funktioniert hat!
-  async function callGroqAPI(apiKey, promptText, base64Image) {
-    const models = [
-      'qwen-2.5-vl-72b-instruct',  // Bevorzugt Qwen Modelle falls Groq sie nutzt
-      'qwen/qwen3.6-27b',          // Dein funktionierendes Modell
-      'llama-3.2-11b-vision-instruct',
-      'llama-3.2-90b-vision-instruct'
-    ];
+  // Nur noch Groq mit Qwen 3.6 27B
+  async function callGroqQwenAPI(apiKey, promptText, base64Image) {
+    const model = 'qwen/qwen3.6-27b';
+    log(`Nutze Modell: ${model}...`);
 
-    for (const model of models) {
-      try {
-        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-          body: JSON.stringify({
-            model: model,
-            messages: [{ role: 'user', content: [{ type: 'text', text: promptText }, { type: 'image_url', image_url: { url: base64Image } }] }],
-            temperature: 0.8, max_tokens: 300
-          })
-        });
-        const data = await res.json();
-        if (res.ok) return data.choices[0].message.content;
-      } catch (err) { console.warn(`Modell ${model} übersprungen`); }
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: model,
+        messages: [
+          {
+            role: 'user',
+            content: [
+              { type: 'text', text: promptText },
+              { type: 'image_url', image_url: { url: base64Image } }
+            ]
+          }
+        ],
+        temperature: 0.8,
+        max_tokens: 350
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error?.message || `Groq API Fehler (HTTP ${res.status})`);
     }
-    throw new Error(`Alle Modelle fehlgeschlagen. Bitte API-Key prüfen.`);
+
+    return data.choices[0].message.content;
   }
 
-  // Hugging Face Qwen Modell ganz nach oben gesetzt
-  async function callHuggingFaceAPI(apiKey, promptText, base64Image) {
-    const models = [
-      'Qwen/Qwen2-VL-7B-Instruct', 
-      'meta-llama/Llama-3.2-11B-Vision-Instruct'
-    ];
-
-    for (const model of models) {
-      try {
-        const res = await fetch('https://router.huggingface.co/hf-inference/v1/chat/completions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
-          body: JSON.stringify({
-            model: model,
-            messages: [{ role: 'user', content: [{ type: 'text', text: promptText }, { type: 'image_url', image_url: { url: base64Image } }] }],
-            max_tokens: 300
-          })
-        });
-        const data = await res.json();
-        if (res.ok) return data.choices[0].message.content;
-      } catch (err) { console.warn(`HF Modell ${model} übersprungen`); }
-    }
-    throw new Error(`Alle HF-Modelle fehlgeschlagen.`);
-  }
-
-  // Clean UI Rendering - Zeigt NUR den kopierbaren Text an
+  // Antworten darstellen (Reiner Text)
   function displayResults(text) {
     const card = document.getElementById('resultCard');
     const container = document.getElementById('resultContent');
     container.innerHTML = '';
 
-    // Teilt den Text strikt an unserem "|||" Trennzeichen
-    let options = text.split('|||').map(opt => opt.replace(/["']/g, '').trim()).filter(opt => opt.length > 0);
+    let options = text.split('|||').map(opt => opt.replace(/^["']|["']$/g, '').trim()).filter(opt => opt.length > 0);
     
-    // Fallback, falls die KI das Trennzeichen ignoriert hat (kommt selten vor)
     if (options.length === 1) {
-      options = text.split('\n').filter(opt => opt.trim().length > 5);
+      options = text.split('\n').filter(opt => opt.trim().length > 3);
     }
 
-    options.forEach((optText, index) => {
+    options.forEach((optText) => {
       const box = document.createElement('div');
       box.className = 'option-card';
       
       const textDiv = document.createElement('div');
       textDiv.className = 'option-text';
-      // Entfernt unnötige Aufzählungszeichen, falls die KI doch welche macht
       textDiv.textContent = optText.replace(/^(Option \d:|1\.|2\.|3\.|- )\s*/i, ''); 
       
       const btn = document.createElement('button');
@@ -362,6 +386,7 @@ Hey, cooler Hund!|||Lass uns mal Kaffee trinken.|||Wow, schönes Bild!`;
     });
 
     card.style.display = 'block';
+    card.scrollIntoView({ behavior: 'smooth' });
   }
 </script>
 </body>
