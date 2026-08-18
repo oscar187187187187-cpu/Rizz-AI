@@ -6,10 +6,10 @@
   <title>Wizz AI - Rizz & Opener Generator</title>
   <style>
     :root {
-      --bg: #0f172a;
+      --bg: #0b1120;
       --card-bg: #1e293b;
-      --accent: #8b5cf6;
-      --accent-hover: #7c3aed;
+      --accent: #ec4899;
+      --accent-gradient: linear-gradient(135deg, #ec4899, #8b5cf6);
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --border: #334155;
@@ -17,130 +17,160 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background-color: var(--bg); color: var(--text); padding: 20px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 20px; }
+    .container { width: 100%; max-width: 550px; display: flex; flex-direction: column; gap: 20px; }
     
-    .card { background-color: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
-    h1 { font-size: 1.5rem; text-align: center; margin-bottom: 5px; color: #a855f7; }
-    p.subtitle { text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px; }
+    .card { 
+      background-color: var(--card-bg); border: 1px solid var(--border); 
+      border-radius: 16px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    
+    h1 { font-size: 1.6rem; text-align: center; margin-bottom: 5px; background: var(--accent-gradient); -webkit-background-clip: text; color: transparent; }
+    p.subtitle { text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; }
 
-    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.85rem; color: var(--text-muted); }
-    input, select, textarea {
+    label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    
+    /* Moderne Inputs */
+    input[type="password"], select, textarea {
       width: 100%; background: #0f172a; border: 1px solid var(--border);
-      color: var(--text); padding: 10px; border-radius: 8px; font-size: 0.95rem; margin-bottom: 15px;
+      color: var(--text); padding: 12px; border-radius: 10px; font-size: 0.95rem; margin-bottom: 20px; transition: border 0.3s;
     }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    input[type="password"]:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
 
+    /* Drag & Drop Zone */
     .drop-zone {
-      border: 2px dashed var(--border); border-radius: 8px; padding: 20px; text-align: center;
-      cursor: pointer; transition: 0.2s; background: #0f172a; margin-bottom: 15px;
+      border: 2px dashed var(--border); border-radius: 12px; padding: 30px 20px; text-align: center;
+      cursor: pointer; transition: all 0.2s; background: #0f172a; margin-bottom: 20px;
     }
-    .drop-zone:hover { border-color: var(--accent); }
-    #previewImg { max-width: 100%; max-height: 250px; border-radius: 8px; margin-top: 10px; display: none; }
+    .drop-zone:hover { border-color: var(--accent); background: rgba(236, 72, 153, 0.05); }
+    #previewImg { max-width: 100%; max-height: 250px; border-radius: 8px; margin-top: 15px; display: none; margin-left: auto; margin-right: auto; }
 
-    button {
-      width: 100%; background: linear-gradient(135deg, #a855f7, #6366f1); color: white; border: none;
-      padding: 12px; font-weight: bold; border-radius: 8px; cursor: pointer; font-size: 1rem; transition: opacity 0.2s;
+    /* Der Slider (Regler) */
+    .slider-container { margin-bottom: 25px; }
+    .slider-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .vibe-value { font-weight: bold; color: #fff; background: var(--border); padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; }
+    
+    input[type="range"] {
+      -webkit-appearance: none; width: 100%; height: 6px; background: var(--border); border-radius: 5px; outline: none; margin-bottom: 10px;
     }
-    button:hover { opacity: 0.9; }
-    button:disabled { background: var(--border); cursor: not-allowed; }
-
-    .log-box {
-      background: #090d16; border: 1px solid var(--border); border-radius: 8px; padding: 12px;
-      font-family: monospace; font-size: 0.8rem; color: #38bdf8; max-height: 120px; overflow-y: auto; margin-top: 15px;
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%;
+      background: var(--accent); cursor: pointer; box-shadow: 0 0 10px rgba(236, 72, 153, 0.5);
     }
-    .log-entry { margin-bottom: 4px; }
-    .log-error { color: #f87171; }
-    .log-success { color: #4ade80; }
+    .slider-labels { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); }
 
-    .result-box { white-space: pre-wrap; line-height: 1.5; font-size: 0.95rem; margin-top: 15px; }
+    /* Main Button */
+    button.generate-btn {
+      width: 100%; background: var(--accent-gradient); color: white; border: none;
+      padding: 16px; font-weight: bold; border-radius: 12px; cursor: pointer; font-size: 1.1rem; 
+      transition: transform 0.1s, box-shadow 0.2s; box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+    }
+    button.generate-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(236, 72, 153, 0.4); }
+    button.generate-btn:disabled { background: var(--border); cursor: not-allowed; transform: none; box-shadow: none; color: #64748b; }
+
+    /* Ergebnisse - Clean & Kopierbar */
     .option-card {
-      background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px;
-      position: relative;
+      background: #0f172a; border: 1px solid var(--border); border-radius: 12px; 
+      padding: 16px; margin-bottom: 15px; position: relative; transition: border 0.2s;
     }
+    .option-card:hover { border-color: var(--text-muted); }
+    .option-text { font-size: 1rem; line-height: 1.5; margin-bottom: 15px; color: #fff; white-space: pre-wrap; }
+    
     .copy-btn {
-      width: auto; position: absolute; right: 10px; top: 10px; padding: 4px 10px; font-size: 0.75rem; background: var(--border);
+      background: rgba(255,255,255,0.1); border: none; color: #fff; padding: 8px 12px; 
+      border-radius: 8px; font-size: 0.85rem; cursor: pointer; width: 100%; transition: background 0.2s;
     }
+    .copy-btn:hover { background: rgba(255,255,255,0.2); }
+
+    /* API Settings Toggle */
+    .api-settings { display: none; background: #0f172a; padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid var(--border); }
+    .toggle-settings { color: var(--text-muted); font-size: 0.8rem; text-align: center; cursor: pointer; margin-bottom: 15px; text-decoration: underline; }
+
   </style>
 </head>
 <body>
 
 <div class="container">
   <div class="card">
-    <h1>🔥 Wizz AI - Rizz Generator</h1>
-    <p class="subtitle">Analysiere Screenshots oder Profilbilder und erstelle perfekte Openers</p>
+    <h1>Wizz AI</h1>
+    <p class="subtitle">Screenshots rein. Perfekte Antworten raus.</p>
 
-    <!-- API Konfiguration -->
-    <label for="provider">KI-Anbieter / API:</label>
-    <select id="provider">
-      <option value="groq">Groq API (Empfohlen - Ultraschnell & Kostenlos)</option>
-      <option value="hf">Hugging Face API (Kostenlos)</option>
-    </select>
-
-    <label for="apiKey">Dein API Key:</label>
-    <input type="password" id="apiKey" placeholder="gsk_... (für Groq) oder hf_... (für HuggingFace)">
-    <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: -10px; margin-bottom: 15px;">
-      Groq Key holen: <a href="https://console.groq.com/keys" target="_blank" style="color: #38bdf8;">console.groq.com/keys</a> | 
-      Hugging Face Key: <a href="https://huggingface.co/settings/tokens" target="_blank" style="color: #38bdf8;">huggingface.co/settings/tokens</a>
-    </p>
+    <!-- Versteckte API Einstellungen -->
+    <div class="toggle-settings" onclick="document.getElementById('apiSettings').style.display = document.getElementById('apiSettings').style.display === 'block' ? 'none' : 'block'">
+      ⚙️ API Einstellungen anzeigen/verstecken
+    </div>
+    
+    <div class="api-settings" id="apiSettings">
+      <label for="provider">Anbieter:</label>
+      <select id="provider">
+        <option value="groq">Groq API</option>
+        <option value="hf">Hugging Face API</option>
+      </select>
+      <label for="apiKey">API Key:</label>
+      <input type="password" id="apiKey" placeholder="gsk_... oder hf_...">
+    </div>
 
     <!-- Bild Upload -->
-    <label>Bild hochladen (Chat-Screenshot oder Profilbild):</label>
     <div class="drop-zone" onclick="document.getElementById('imageInput').click()">
-      <span id="uploadText">📷 Bild hierhin ziehen oder klicken</span>
+      <div id="uploadText" style="font-size: 1.5rem; margin-bottom: 10px;">📸</div>
+      <span id="uploadSubtext">Klicken oder Bild hier ablegen</span>
       <input type="file" id="imageInput" accept="image/*" style="display: none;">
-      <br>
       <img id="previewImg" alt="Vorschau">
     </div>
 
-    <!-- Einstellungen -->
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-      <div>
-        <label for="mode">Modus:</label>
-        <select id="mode">
-          <option value="chat">Chat-Antwort (Screenshot)</option>
-          <option value="opener">Profilbild-Opener (Bio/Fotos)</option>
-        </select>
+    <!-- Modus Dropdown -->
+    <label for="mode">Situation:</label>
+    <select id="mode">
+      <option value="chat">Chat-Antwort (Screenshot von Konversation)</option>
+      <option value="opener">Opener (Screenshot von Profil/Bio)</option>
+    </select>
+
+    <!-- Der Slider -->
+    <div class="slider-container">
+      <div class="slider-header">
+        <label style="margin: 0;">Rizz-Level / Vibe</label>
+        <span class="vibe-value" id="vibeLabel">2 - Casual & Smooth</span>
       </div>
-      <div>
-        <label for="vibe">Vibe / Vibe-Level:</label>
-        <select id="vibe">
-          <option value="charmant">🌶️ Charmant & Flirty</option>
-          <option value="frech">🔥 Sassy & Frech</option>
-          <option value="smooth">🧊 Smooth & Casual</option>
-          <option value="humor">⚡ Lustig & Kreativ</option>
-        </select>
+      <input type="range" id="vibeSlider" min="1" max="4" value="2">
+      <div class="slider-labels">
+        <span>Lieb</span>
+        <span>Casual</span>
+        <span>Flirty</span>
+        <span>Frech</span>
       </div>
     </div>
 
-    <label for="context">Zusatz-Infos (Optional):</label>
-    <textarea id="context" rows="2" placeholder="Z.B.: Sie steht auf Gym, Reisen oder wir haben uns auf Tinder gematcht..."></textarea>
-
-    <button id="generateBtn">🚀 Rizz Generieren</button>
-
-    <!-- Live Status / Debug Log -->
-    <div class="log-box" id="logBox">
-      <div class="log-entry">Bereit. Bitte Bild hochladen und API Key eingeben.</div>
-    </div>
+    <button class="generate-btn" id="generateBtn">🚀 Rizz Generieren</button>
   </div>
 
-  <!-- Ergebnis -->
+  <!-- Ergebnis Bereich -->
   <div class="card" id="resultCard" style="display: none;">
-    <h2>💡 Deine Rizz-Optionen:</h2>
-    <div class="result-box" id="resultContent"></div>
+    <h2 style="font-size: 1.2rem; margin-bottom: 15px; color: #fff;">Deine Optionen:</h2>
+    <div id="resultContent"></div>
   </div>
 </div>
 
 <script>
-  // Speicher Key und Provider lokal im Browser
+  // Speicher und Setup
   const apiKeyInput = document.getElementById('apiKey');
   const providerSelect = document.getElementById('provider');
   const imageInput = document.getElementById('imageInput');
   const previewImg = document.getElementById('previewImg');
-  const uploadText = document.getElementById('uploadText');
-  const logBox = document.getElementById('logBox');
+  const uploadSubtext = document.getElementById('uploadSubtext');
   const generateBtn = document.getElementById('generateBtn');
+  const vibeSlider = document.getElementById('vibeSlider');
+  const vibeLabel = document.getElementById('vibeLabel');
 
-  // Lade gespeicherte Einstellungen
+  const vibeNames = {
+    1: "1 - Süß & Respektvoll",
+    2: "2 - Casual & Smooth",
+    3: "3 - Flirty & Charmant",
+    4: "4 - Frech & Offensiv"
+  };
+
+  vibeSlider.addEventListener('input', (e) => {
+    vibeLabel.textContent = vibeNames[e.target.value];
+  });
+
   if (localStorage.getItem('wizz_api_key')) apiKeyInput.value = localStorage.getItem('wizz_api_key');
   if (localStorage.getItem('wizz_provider')) providerSelect.value = localStorage.getItem('wizz_provider');
 
@@ -149,33 +179,22 @@
 
   let currentCompressedBase64 = null;
 
-  function log(msg, type = 'info') {
-    const div = document.createElement('div');
-    div.className = `log-entry ${type === 'error' ? 'log-error' : type === 'success' ? 'log-success' : ''}`;
-    div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
-    logBox.appendChild(div);
-    logBox.scrollTop = logBox.scrollHeight;
-  }
-
-  // Bild auswählen & automatisch komprimieren
+  // Bild Komprimierung (Gleiche funktionierende Logik wie davor)
   imageInput.addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
 
-    log(`Lade Bild (${(file.size / 1024 / 1024).toFixed(2)} MB)...`);
-    
     try {
       currentCompressedBase64 = await compressImage(file, 1024, 1024, 0.85);
       previewImg.src = currentCompressedBase64;
       previewImg.style.display = 'block';
-      uploadText.textContent = `✅ Bild geladen (${file.name})`;
-      log('Bild erfolgreich komprimiert (bereits für API-Übertragung).', 'success');
+      uploadSubtext.textContent = `✅ Bild geladen: ${file.name}`;
+      uploadSubtext.style.color = '#4ade80';
     } catch (err) {
-      log(`Fehler bei der Bildverarbeitung: ${err.message}`, 'error');
+      alert("Fehler beim Bild laden.");
     }
   });
 
-  // Bild-Komprimierung per Canvas (Verhindert HTTP 413 Payload Error)
   function compressImage(file, maxWidth, maxHeight, quality) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -186,82 +205,50 @@
         img.onload = () => {
           let width = img.width;
           let height = img.height;
-
           if (width > height) {
-            if (width > maxWidth) {
-              height = Math.round((height * maxWidth) / width);
-              width = maxWidth;
-            }
+            if (width > maxWidth) { height = Math.round((height * maxWidth) / width); width = maxWidth; }
           } else {
-            if (height > maxHeight) {
-              width = Math.round((width * maxHeight) / height);
-              height = maxHeight;
-            }
+            if (height > maxHeight) { width = Math.round((width * maxHeight) / height); height = maxHeight; }
           }
-
           const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
+          canvas.width = width; canvas.height = height;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
-
           resolve(canvas.toDataURL('image/jpeg', quality));
         };
-        img.onerror = (err) => reject(err);
       };
-      reader.onerror = (err) => reject(err);
     });
   }
 
-  // Generieren starten
+  // Generieren (Mit striktem Prompt ohne "Gelaber")
   generateBtn.addEventListener('click', async () => {
     const apiKey = apiKeyInput.value.trim();
     const provider = providerSelect.value;
     const mode = document.getElementById('mode').value;
-    const vibe = document.getElementById('vibe').value;
-    const context = document.getElementById('context').value.trim();
+    const vibeLevel = vibeSlider.value;
+    const vibeText = vibeNames[vibeLevel];
 
-    if (!apiKey) {
-      log('FEHLER: Bitte trage deinen API Key ein!', 'error');
-      alert('Bitte API Key eintragen.');
-      return;
-    }
-
-    if (!currentCompressedBase64) {
-      log('FEHLER: Bitte zuerst ein Bild hochladen!', 'error');
-      alert('Bitte zuerst ein Bild hochladen.');
-      return;
-    }
+    if (!apiKey) return alert('Bitte API Key in den Einstellungen eintragen.');
+    if (!currentCompressedBase64) return alert('Bitte zuerst ein Bild hochladen.');
 
     generateBtn.disabled = true;
-    generateBtn.textContent = '⏳ Analysiere Bild & generiere...';
+    generateBtn.textContent = '⏳ Wird generiert...';
     document.getElementById('resultCard').style.display = 'none';
 
-    log(`Starte Generierung via ${provider.toUpperCase()}...`);
+    // Dieser Prompt zwingt die KI, NUR Text auszuspucken. Keine Formatierung, keine Erklärungen.
+    const promptText = `Du bist ein Dating-Assistent. Analysiere das Bild.
+Modus: ${mode}
+Vibe-Level: ${vibeText}
 
-    const promptText = `Du bist Wizz AI, ein Top-Dating-Coach für Flirten, Tinder, Instagram & Bumble.
-Analysiere das hochgeladene Bild und erstelle passende Antworten / Nachrichten.
+WICHTIGSTE REGEL:
+Erstelle exakt 3 verschiedene Antwortmöglichkeiten.
+Gib AUSSCHLIESSLICH die reinen Nachrichten aus, die der User kopieren kann.
+KEINE Einleitungen wie "Hier sind deine Optionen".
+KEINE Erklärungen. KEINE Hashtags. KEINE Anführungszeichen am Anfang/Ende.
+Trenne die 3 Nachrichten EXAKT mit dem Symbol "|||" voneinander. Schreibe sonst nichts.
 
-Modus: ${mode === 'chat' ? 'Chat-Antwort auf Screenshot' : 'Erste Nachricht basierend auf Profilbild/Bio'}
-Vibe / Tonfall: ${vibe}
-Zusatzkontext: ${context || 'Keiner'}
-
-ANFORDERUNG AN DIE AUSGABE:
-Erstelle genau 3 verschiedene Antwort-Optionen:
-1. Option 1: Locker & Ausgewogen
-2. Option 2: Frech / Viel Rizz
-3. Option 3: Kreativ & Humorvoll
-
-Gib NUR die 3 Optionen übersichtlich formatiert im folgenden Schema aus:
-
-💡 Option 1 (Locker):
-[Deine Nachricht]
-
-🔥 Option 2 (Frech):
-[Deine Nachricht]
-
-⚡ Option 3 (Humorvoll):
-[Deine Nachricht]`;
+Beispiel für die erlaubte Ausgabe:
+Hey, cooler Hund!|||Lass uns mal Kaffee trinken.|||Wow, schönes Bild!`;
 
     try {
       let responseText = "";
@@ -270,151 +257,111 @@ Gib NUR die 3 Optionen übersichtlich formatiert im folgenden Schema aus:
       } else {
         responseText = await callHuggingFaceAPI(apiKey, promptText, currentCompressedBase64);
       }
-
-      log('Antwort erfolgreich empfangen!', 'success');
       displayResults(responseText);
     } catch (err) {
-      log(`API-FEHLER: ${err.message}`, 'error');
+      alert(`Fehler: ${err.message}`);
     } finally {
       generateBtn.disabled = false;
       generateBtn.textContent = '🚀 Rizz Generieren';
     }
   });
 
-  // Groq API Aufruf (mit Modell-Auto-Retry)
+  // Qwen ganz nach oben gesetzt, da es bei dir am besten funktioniert hat!
   async function callGroqAPI(apiKey, promptText, base64Image) {
     const models = [
+      'qwen-2.5-vl-72b-instruct',  // Bevorzugt Qwen Modelle falls Groq sie nutzt
+      'qwen/qwen3.6-27b',          // Dein funktionierendes Modell
       'llama-3.2-11b-vision-instruct',
-      'llama-3.2-90b-vision-instruct',
-      'qwen/qwen3.6-27b',
-      'meta-llama/llama-4-scout-17b-16e-instruct'
+      'llama-3.2-90b-vision-instruct'
     ];
 
-    let lastError = null;
-
     for (const model of models) {
-      log(`Probiere Groq Modell: ${model}...`);
       try {
         const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`
-          },
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
           body: JSON.stringify({
             model: model,
-            messages: [
-              {
-                role: 'user',
-                content: [
-                  { type: 'text', text: promptText },
-                  { type: 'image_url', image_url: { url: base64Image } }
-                ]
-              }
-            ],
-            temperature: 0.8,
-            max_tokens: 800
+            messages: [{ role: 'user', content: [{ type: 'text', text: promptText }, { type: 'image_url', image_url: { url: base64Image } }] }],
+            temperature: 0.8, max_tokens: 300
           })
         });
-
         const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error?.message || `HTTP Status ${res.status}`);
-        }
-
-        return data.choices[0].message.content;
-      } catch (err) {
-        log(`Modell ${model} fehlgeschlagen: ${err.message}`, 'error');
-        lastError = err;
-      }
+        if (res.ok) return data.choices[0].message.content;
+      } catch (err) { console.warn(`Modell ${model} übersprungen`); }
     }
-
-    throw new Error(`Alle Groq-Modelle fehlgeschlagen. Letzter Fehler: ${lastError?.message}`);
+    throw new Error(`Alle Modelle fehlgeschlagen. Bitte API-Key prüfen.`);
   }
 
-  // Hugging Face Router API Aufruf (mit Auto-Retry)
+  // Hugging Face Qwen Modell ganz nach oben gesetzt
   async function callHuggingFaceAPI(apiKey, promptText, base64Image) {
     const models = [
-      'meta-llama/Llama-3.2-11B-Vision-Instruct',
-      'Qwen/Qwen2-VL-7B-Instruct'
+      'Qwen/Qwen2-VL-7B-Instruct', 
+      'meta-llama/Llama-3.2-11B-Vision-Instruct'
     ];
 
-    let lastError = null;
-
     for (const model of models) {
-      log(`Probiere Hugging Face Router mit Modell: ${model}...`);
       try {
         const res = await fetch('https://router.huggingface.co/hf-inference/v1/chat/completions', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`
-          },
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
           body: JSON.stringify({
             model: model,
-            messages: [
-              {
-                role: 'user',
-                content: [
-                  { type: 'text', text: promptText },
-                  { type: 'image_url', image_url: { url: base64Image } }
-                ]
-              }
-            ],
-            max_tokens: 800
+            messages: [{ role: 'user', content: [{ type: 'text', text: promptText }, { type: 'image_url', image_url: { url: base64Image } }] }],
+            max_tokens: 300
           })
         });
-
         const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error?.message || data.error || `HTTP Status ${res.status}`);
-        }
-
-        return data.choices[0].message.content;
-      } catch (err) {
-        log(`Hugging Face Modell ${model} fehlgeschlagen: ${err.message}`, 'error');
-        lastError = err;
-      }
+        if (res.ok) return data.choices[0].message.content;
+      } catch (err) { console.warn(`HF Modell ${model} übersprungen`); }
     }
-
-    throw new Error(`Alle HF-Modelle fehlgeschlagen. Letzter Fehler: ${lastError?.message}`);
+    throw new Error(`Alle HF-Modelle fehlgeschlagen.`);
   }
 
-  // Ergebnisse anzeigen & Kopier-Buttons
+  // Clean UI Rendering - Zeigt NUR den kopierbaren Text an
   function displayResults(text) {
     const card = document.getElementById('resultCard');
     const container = document.getElementById('resultContent');
     container.innerHTML = '';
 
-    const options = text.split(/(?=💡|🔥|⚡|Option \d)/gi).filter(opt => opt.trim().length > 0);
-
-    if (options.length === 0) {
-      container.textContent = text;
-    } else {
-      options.forEach(optText => {
-        const box = document.createElement('div');
-        box.className = 'option-card';
-        
-        const textSpan = document.createElement('div');
-        textSpan.textContent = optText.trim();
-        
-        const btn = document.createElement('button');
-        btn.className = 'copy-btn';
-        btn.textContent = '📋 Kopieren';
-        btn.onclick = () => {
-          navigator.clipboard.writeText(optText.trim());
-          btn.textContent = '✅ Kopiert!';
-          setTimeout(() => btn.textContent = '📋 Kopieren', 2000);
-        };
-
-        box.appendChild(btn);
-        box.appendChild(textSpan);
-        container.appendChild(box);
-      });
+    // Teilt den Text strikt an unserem "|||" Trennzeichen
+    let options = text.split('|||').map(opt => opt.replace(/["']/g, '').trim()).filter(opt => opt.length > 0);
+    
+    // Fallback, falls die KI das Trennzeichen ignoriert hat (kommt selten vor)
+    if (options.length === 1) {
+      options = text.split('\n').filter(opt => opt.trim().length > 5);
     }
 
+    options.forEach((optText, index) => {
+      const box = document.createElement('div');
+      box.className = 'option-card';
+      
+      const textDiv = document.createElement('div');
+      textDiv.className = 'option-text';
+      // Entfernt unnötige Aufzählungszeichen, falls die KI doch welche macht
+      textDiv.textContent = optText.replace(/^(Option \d:|1\.|2\.|3\.|- )\s*/i, ''); 
+      
+      const btn = document.createElement('button');
+      btn.className = 'copy-btn';
+      btn.textContent = '📋 Kopieren';
+      btn.onclick = () => {
+        navigator.clipboard.writeText(textDiv.textContent);
+        btn.textContent = '✅ Kopiert!';
+        btn.style.background = '#4ade80';
+        btn.style.color = '#000';
+        setTimeout(() => {
+          btn.textContent = '📋 Kopieren';
+          btn.style.background = 'rgba(255,255,255,0.1)';
+          btn.style.color = '#fff';
+        }, 1500);
+      };
+
+      box.appendChild(textDiv);
+      box.appendChild(btn);
+      container.appendChild(box);
+    });
+
     card.style.display = 'block';
-    card.scrollIntoView({ behavior: 'smooth' });
   }
 </script>
 </body>
