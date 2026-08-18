@@ -77,7 +77,14 @@
     button.generate-btn:hover { opacity: 0.95; transform: translateY(-1px); }
     button.generate-btn:disabled { background: var(--border); cursor: not-allowed; transform: none; box-shadow: none; color: #64748b; }
 
-    /* Ergebnisse UI */
+    /* Analyse Box (ohne Kopieren Button) */
+    .analysis-box {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 12px; 
+      padding: 16px; margin-bottom: 20px; font-size: 0.95rem; color: #cbd5e1; line-height: 1.5;
+    }
+    .analysis-box h3 { font-size: 1rem; color: #fff; margin-bottom: 8px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+
+    /* Ergebnisse UI (mit Kopieren Button) */
     .option-card {
       background: #0f172a; border: 1px solid var(--border); border-radius: 12px; 
       padding: 16px; margin-bottom: 12px; position: relative;
@@ -98,11 +105,9 @@
     <h1>WIZZ AI</h1>
     <p class="subtitle">Deep Vision Analysis + Custom Rizz</p>
 
-    <!-- API Key -->
     <label for="apiKey">Groq API Key:</label>
     <input type="password" id="apiKey" placeholder="gsk_...">
 
-    <!-- Mehrfach-Bild Upload -->
     <label>Bild / Bilder Upload (Mehrere möglich):</label>
     <div class="drop-zone" onclick="document.getElementById('imageInput').click()">
       <div id="uploadIcon" style="font-size: 1.8rem; margin-bottom: 6px;">📸</div>
@@ -111,11 +116,9 @@
     </div>
     <div class="preview-grid" id="previewGrid"></div>
 
-    <!-- Zusatz-Kontext -->
     <label for="contextInput">Zusatz-Infos / Bio / Hobbys (Optional):</label>
     <textarea id="contextInput" placeholder="Z.B. Sie steht auf Gym, Reisen, 21 Jahre alt, Bio sagt 'Suche jemanden für Partner-Workouts'..."></textarea>
 
-    <!-- Modus & Sprache -->
     <div class="grid-2">
       <div>
         <label for="langSelect">Sprache / Language:</label>
@@ -133,7 +136,6 @@
       </div>
     </div>
 
-    <!-- 5-Stufen Rizz-Balken -->
     <div class="slider-box">
       <div class="slider-header">
         <label style="margin: 0;">Rizz-Intensität</label>
@@ -152,8 +154,15 @@
     <button class="generate-btn" id="generateBtn">🚀 Rizz Generieren</button>
   </div>
 
-  <!-- Ergebnis Bereich -->
   <div class="card" id="resultCard" style="display: none;">
+    
+    <div id="analysisSection" style="display: none;">
+      <div class="analysis-box">
+        <h3>🔍 Bild-Analyse & Interpretation</h3>
+        <div id="analysisContent"></div>
+      </div>
+    </div>
+
     <h2 style="font-size: 1.2rem; margin-bottom: 15px; color: #fff;">Antworten:</h2>
     <div id="resultContent"></div>
   </div>
@@ -170,7 +179,6 @@
   const vibeLabel = document.getElementById('vibeLabel');
   const langSelect = document.getElementById('langSelect');
 
-  // 5 Stufen Beschreibungen
   const vibeNames = {
     1: "1 - Süß & Nett",
     2: "2 - Casual & Lockere Vibes",
@@ -248,7 +256,6 @@
     });
   }
 
-  // Generieren mit gründlicher Tiefenanalyse im Prompt
   generateBtn.addEventListener('click', async () => {
     const apiKey = apiKeyInput.value.trim();
     const mode = document.getElementById('mode').value;
@@ -267,31 +274,31 @@
       ? 'Generate ALL responses strictly in ENGLISH.' 
       : 'Generiere ALLE Antworten strikt auf DEUTSCH.';
 
-    // Prompt zwingt Qwen zu extrem genauer Tiefenprüfung ohne Denkmüll auszugeben
+    // Neuer Prompt, der strikt in "Analyse" und "Optionen" trennt
     const promptText = `Du bist Wizz AI, ein Elite-Dating-Coach.
     
-ANALYSE-ANWEISUNG:
-Untersuche die hochgeladenen Bilder extrem gründlich und detailliert.
-Achte exakt auf:
-- Den Hintergrund (Ort, Natur, Zimmer, Urlaubsspot, Poster, Gegenstände)
-- Die Kleidung, Vibes, Aktivitäten, Marken oder Gestik
-- Den Text im Screenshot (Chatverlauf, Bio, Fragen, Namen)
-Mache KEINE Voreiligen Fehler oder falschen Annahmen. Überprüfe alles genau!
-
 EINSTELLUNGEN:
 Modus: ${mode === 'chat' ? 'Antwort auf Screenshot' : 'Erste Nachricht / Opener für Profil'}
 Rizz-Intensität: ${vibeText}
-Zusatz-Kontext: ${context || 'Keiner angegeben'}
+Zusatz-Kontext: ${context || 'Keiner'}
 Sprache: ${langInstruction}
 
-STRIKTE FORMAT-REGELN FOR DIE AUSGABE:
-Erstelle genau 3 verschiedene, kreative Antwortoptionen.
-Gib EXKLUSIV die reinen Nachrichten aus, die man direkt kopieren kann.
-KEINE Gedanken, KEINE Erklärungen, KEINE Einleitungen, KEINE Anführungszeichen.
-Trenne die 3 Nachrichten EXAKT mit dem Symbol "|||".
+WICHTIGE REGELN (BEFOLGE DIESE STRIKT):
+1. Gib KEINE <think> Tags oder interne Gedanken aus! Behalte Strategien für dich.
+2. Analysiere das Bild gründlich auf Emojis, Flaggen, Hobbys, Kleidung, Hintergrund.
+3. Deine Ausgabe MUSS exakt dieses Format haben (inklusive der eckigen Klammern!):
 
-Beispiel-Format:
-Erste Option text|||Zweite Option text|||Dritte Option text`;
+[ANALYSE]
+(Fasse hier kurz zusammen, was du auf den Bildern erkannt hast: Herkunft, Details, Hobbys. Keine Strategien, nur Interpretation der Bilder.)
+
+[OPTION 1]
+(Nur der direkte Text für die 1. Option)
+
+[OPTION 2]
+(Nur der direkte Text für die 2. Option)
+
+[OPTION 3]
+(Nur der direkte Text für die 3. Option)`;
 
     try {
       const responseText = await callGroqQwenAPI(apiKey, promptText, compressedImagesArray);
@@ -304,7 +311,6 @@ Erste Option text|||Zweite Option text|||Dritte Option text`;
     }
   });
 
-  // Call Groq API mit Qwen 3.6 27B & Mehrfach-Bildern
   async function callGroqQwenAPI(apiKey, promptText, images) {
     const model = 'qwen/qwen3.6-27b';
 
@@ -333,8 +339,8 @@ Erste Option text|||Zweite Option text|||Dritte Option text`;
             content: contentArray
           }
         ],
-        temperature: 0.75,
-        max_tokens: 400
+        temperature: 0.7,
+        max_tokens: 600
       })
     });
 
@@ -346,25 +352,52 @@ Erste Option text|||Zweite Option text|||Dritte Option text`;
     return data.choices[0].message.content;
   }
 
-  // Reiner Text + Original Kopier-Funktion
+  // Neuer Code zum Zerschneiden und sauberen Darstellen der Antwort
   function displayResults(text) {
     const card = document.getElementById('resultCard');
     const container = document.getElementById('resultContent');
-    container.innerHTML = '';
-
-    let options = text.split('|||').map(opt => opt.replace(/^["']|["']$/g, '').trim()).filter(opt => opt.length > 0);
+    const analysisContainer = document.getElementById('analysisContent');
+    const analysisSection = document.getElementById('analysisSection');
     
-    if (options.length === 1) {
-      options = text.split('\n').filter(opt => opt.trim().length > 3);
+    container.innerHTML = '';
+    analysisContainer.innerHTML = '';
+
+    // 1. FILTER: Entferne jegliche <think>...</think> Tags, falls die KI sie trotzdem nutzt
+    let cleanText = text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+
+    // 2. Extrahiere die Analyse
+    const analysisMatch = cleanText.match(/\[ANALYSE\]([\s\S]*?)(?:\[OPTION 1\]|$)/i);
+    if (analysisMatch && analysisMatch[1].trim()) {
+      analysisContainer.innerHTML = analysisMatch[1].trim().replace(/\n/g, '<br>');
+      analysisSection.style.display = 'block';
+    } else {
+      analysisSection.style.display = 'none';
     }
 
+    // 3. Extrahiere die Optionen
+    let options = [];
+    const opt1 = cleanText.match(/\[OPTION 1\]([\s\S]*?)(?:\[OPTION 2\]|$)/i);
+    const opt2 = cleanText.match(/\[OPTION 2\]([\s\S]*?)(?:\[OPTION 3\]|$)/i);
+    const opt3 = cleanText.match(/\[OPTION 3\]([\s\S]*?)$/i);
+
+    if (opt1) options.push(opt1[1].trim());
+    if (opt2) options.push(opt2[1].trim());
+    if (opt3) options.push(opt3[1].trim());
+
+    // Fallback: Falls die KI die Tags ignoriert hat, schneiden wir wieder am Zeilenumbruch
+    if (options.length === 0) {
+      options = cleanText.split('\n').filter(opt => opt.trim().length > 5 && !opt.toLowerCase().includes('option'));
+    }
+
+    // Optionen als Karten rendern
     options.forEach((optText) => {
       const box = document.createElement('div');
       box.className = 'option-card';
       
       const textDiv = document.createElement('div');
       textDiv.className = 'option-text';
-      textDiv.textContent = optText.replace(/^(Option \d:|1\.|2\.|3\.|- )\s*/i, ''); 
+      // Entferne störende Zeichen am Anfang (z.B. "1. ", "- ", Anführungszeichen)
+      textDiv.textContent = optText.replace(/^["']|["']$/g, '').replace(/^(Option \d:|1\.|2\.|3\.|- )\s*/i, '').trim();
       
       const btn = document.createElement('button');
       btn.className = 'copy-btn';
