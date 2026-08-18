@@ -86,7 +86,7 @@
     
     .copy-btn {
       background: rgba(255,255,255,0.1); border: none; color: #fff; padding: 8px 12px; 
-      border-radius: 8px; font-size: 0.85rem; cursor: pointer; width: 100%; transition: all 0.2s;
+      border-radius: 8px; font-size: 0.85rem; cursor: pointer; width: 100%; transition: all 0.2s; font-weight: bold;
     }
     .copy-btn:hover { background: rgba(255,255,255,0.2); }
   </style>
@@ -250,27 +250,30 @@
     if (compressedImagesArray.length === 0) return alert('Bitte mindestens ein Bild hochladen.');
 
     generateBtn.disabled = true;
-    generateBtn.textContent = '⏳ Erstelle Antworten...';
+    generateBtn.textContent = '⏳ Analysiere & Erstelle Antworten...';
     document.getElementById('resultCard').style.display = 'none';
 
     const langInstruction = lang === 'en' 
-      ? 'Generate ALL responses strictly in ENGLISH.' 
-      : 'Generiere ALLE Antworten strikt auf DEUTSCH.';
+      ? 'Generate ALL options strictly in ENGLISH.' 
+      : 'Generiere ALLE Optionen strikt auf DEUTSCH.';
 
-    // Absolutes Verbot für Gedanken oder Analysen
+    // DER NEUE, ABSOLUT SICHERE PROMPT (Zwingt die KI zur Nutzung von XML-Tags)
     const promptText = `Du bist ein Dating-Assistent. 
-Modus: ${mode}
+Modus: ${mode === 'chat' ? 'Antwort auf Screenshot der Konversation' : 'Erste Nachricht / Opener für Profil'}
 Intensität: ${vibeText}
 Sprache: ${langInstruction}
-Kontext: ${context}
+Zusatz-Kontext: ${context}
 
-WICHTIGSTE REGEL:
-Du darfst KEINE Gedanken, KEINE Analyse, KEINE Strategien und KEINE Erklärungen ausgeben. 
-Gib AUSSCHLIESSLICH genau 3 fertige, kopierbare Nachrichten aus. 
-Trenne diese 3 Nachrichten mit dem Symbol "|||".
+WICHTIGSTE REGEL FÜR DIE AUSGABE:
+Da du ein Reasoning-Modell bist, darfst du in <think> Tags vorher nachdenken und analysieren, wie du willst. 
+ABER: Deine 3 fertigen Nachrichten MÜSSEN zwingend und exakt in den folgenden Tags stehen! Alles außerhalb dieser Tags wird gelöscht.
+Schreibe in diese Tags AUSSCHLIESSLICH den Text, den der User kopieren und senden wird. Keine Anführungszeichen, keine Einleitungen!
 
-FORMAT BEISPIEL:
-Nachricht 1 Text|||Nachricht 2 Text|||Nachricht 3 Text`;
+Beispiel:
+<think> Ich analysiere das Bild... </think>
+<opt1>Das hier ist die erste Nachricht, die kopiert wird.</opt1>
+<opt2>Hier steht nur die zweite Nachricht.</opt2>
+<opt3>Und hier die dritte Nachricht.</opt3>`;
 
     try {
       const responseText = await callGroqQwenAPI(apiKey, promptText, compressedImagesArray);
@@ -284,7 +287,7 @@ Nachricht 1 Text|||Nachricht 2 Text|||Nachricht 3 Text`;
   });
 
   async function callGroqQwenAPI(apiKey, promptText, images) {
-    const model = 'qwen/qwen3.6-27b';
+    const model = 'qwen/qwen3.6-27b'; // Dein Qwen Modell auf Groq
     const contentArray = [{ type: 'text', text: promptText }];
 
     images.forEach(imgBase64 => {
@@ -301,7 +304,7 @@ Nachricht 1 Text|||Nachricht 2 Text|||Nachricht 3 Text`;
         model: model,
         messages: [{ role: 'user', content: contentArray }],
         temperature: 0.7,
-        max_tokens: 300
+        max_tokens: 800 // Mehr Tokens erlaubt, damit es in Ruhe zu Ende "denken" kann
       })
     });
 
@@ -310,37 +313,40 @@ Nachricht 1 Text|||Nachricht 2 Text|||Nachricht 3 Text`;
     return data.choices[0].message.content;
   }
 
+  // DIE NEUE, WASSERDICHTE FILTER-LOGIK
   function displayResults(text) {
     const card = document.getElementById('resultCard');
     const container = document.getElementById('resultContent');
     container.innerHTML = '';
 
-    // AGGRESSIVER FILTER: Löscht ALLES, was im <think> Tag steht (inklusive geschlossener Tags)
-    let cleanText = text;
-    if (cleanText.includes('</think>')) {
-      cleanText = cleanText.split('</think>')[1];
+    let options = [];
+
+    // Wir greifen per Regex *ausschließlich* die Texte innerhalb der Tags ab.
+    // Der gesamte <think> Block wird komplett ignoriert.
+    const opt1Match = text.match(/<opt1>([\s\S]*?)<\/opt1>/i);
+    const opt2Match = text.match(/<opt2>([\s\S]*?)<\/opt2>/i);
+    const opt3Match = text.match(/<opt3>([\s\S]*?)<\/opt3>/i);
+
+    if (opt1Match && opt1Match[1].trim()) options.push(opt1Match[1].trim());
+    if (opt2Match && opt2Match[1].trim()) options.push(opt2Match[1].trim());
+    if (opt3Match && opt3Match[1].trim()) options.push(opt3Match[1].trim());
+
+    // Not-Fallback (falls die KI absolut komplett eskaliert)
+    if (options.length === 0) {
+       let cleanText = text.includes('</think>') ? text.split('</think>')[1] : text;
+       cleanText = cleanText.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+       options = cleanText.split('\n').filter(line => line.trim().length > 5).slice(-3);
     }
-    cleanText = cleanText.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
 
-    // Splitten anhand des Trennzeichens
-    let options = cleanText.split('|||').map(opt => opt.replace(/^["']|["']$/g, '').trim()).filter(opt => opt.length > 0);
-
-    // FALLBACK: Falls die KI wieder Mist baut und "|||" nicht benutzt
-    if (options.length < 3) {
-      let lines = cleanText.split('\n').filter(line => line.trim().length > 5 && !line.toLowerCase().includes('**image analysis**') && !line.toLowerCase().includes('strategy'));
-      // Wir schnappen uns stur die LETZTEN 3 verwendbaren Sätze, da das Gelaber immer davor steht
-      options = lines.slice(-3);
-    }
-
-    // Nur max 3 Optionen rendern
+    // Genau 3 Optionen rendern
     options.slice(0, 3).forEach((optText) => {
       const box = document.createElement('div');
       box.className = 'option-card';
       
       const textDiv = document.createElement('div');
       textDiv.className = 'option-text';
-      // Restlichen Müll (Zahlen, Aufzählungszeichen) wegfiltern
-      textDiv.textContent = optText.replace(/^(Option \d:|1\.|2\.|3\.|- |\*\*Option \d:\*\*)\s*/i, '').trim();
+      // Wir entfernen noch Anführungszeichen, falls die KI sie in den Tags platziert hat
+      textDiv.textContent = optText.replace(/^["']|["']$/g, '').trim();
       
       const btn = document.createElement('button');
       btn.className = 'copy-btn';
