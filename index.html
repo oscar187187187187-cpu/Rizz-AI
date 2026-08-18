@@ -21,7 +21,7 @@
     box-shadow: 0 4px 6px rgba(0,0,0,0.3);
   }
   label { display: block; margin-bottom: 8px; font-weight: bold; color: #e0e0e0; }
-  input[type="password"], input[type="file"], select, textarea {
+  input[type="text"], input[type="password"], input[type="file"], select, textarea {
     width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 6px;
     border: 1px solid #444; background: #2c2c2c; color: white; box-sizing: border-box;
     font-family: inherit;
@@ -62,6 +62,7 @@
 
 <h2>🔥 Wizz AI - Ultimate</h2>
 
+<!-- Einstellungen (Key, Sprache, Modell) -->
 <div class="card">
   <div style="display: flex; gap: 10px;">
     <div style="flex: 2;">
@@ -76,14 +77,22 @@
       </select>
     </div>
   </div>
-  <button onclick="saveKey()" style="background: #10b981; margin-top: 5px;">Key speichern</button>
+  
+  <div style="margin-top: 5px;">
+    <label for="modelSelect" style="font-size: 0.9em; color: #aaa;">Groq Vision Modell (Nur ändern wenn nötig):</label>
+    <input type="text" id="modelSelect" value="llama-3.2-11b-vision-instruct">
+  </div>
+
+  <button onclick="saveSettings()" style="background: #10b981; margin-top: 10px;">Einstellungen speichern</button>
 </div>
 
+<!-- Tabs -->
 <div class="tabs">
   <button class="tab-btn active" id="btn-reply" onclick="switchTab('reply')">💬 Chat-Antwort</button>
   <button class="tab-btn" id="btn-opener" onclick="switchTab('opener')">🚀 Gesprächs-Starter</button>
 </div>
 
+<!-- TAB 1: Chat Antwort -->
 <div class="card" id="tab-reply">
   <label for="chatUpload">1. Chat-Verlauf hochladen (Mehrere Bilder oder 1 Video):</label>
   <input type="file" id="chatUpload" accept="image/*,video/*" multiple onchange="previewChat(event)">
@@ -93,6 +102,7 @@
   <div id="videoHint" class="hint">💡 Tipp: Pausiere das Video genau da, wo die KI lesen soll!</div>
 </div>
 
+<!-- TAB 2: Gesprächs-Starter (Opener) -->
 <div class="card" id="tab-opener" style="display: none;">
   <label for="profileUpload">1. Profilbild hochladen:</label>
   <input type="file" id="profileUpload" accept="image/*" onchange="previewProfile(event)">
@@ -102,6 +112,7 @@
   <textarea id="personBio" placeholder="z.B. Sie liebt Hunde, studiert Kunst und sieht sehr abenteuerlustig aus..."></textarea>
 </div>
 
+<!-- Geteilter Bereich für beide Tabs -->
 <div class="card">
   <div class="slider-container">
     <label for="spiceSlider">🌶️ Spice-Level einstellen:</label>
@@ -116,19 +127,26 @@
 </div>
 
 <script>
-  let currentMode = 'reply'; // 'reply' oder 'opener'
+  let currentMode = 'reply';
 
   // Init
   window.onload = () => {
     const savedKey = localStorage.getItem('groq_api_key');
+    const savedModel = localStorage.getItem('groq_model');
     if (savedKey) document.getElementById('apiKey').value = savedKey;
+    if (savedModel) document.getElementById('modelSelect').value = savedModel;
   };
 
-  function saveKey() {
+  function saveSettings() {
     const key = document.getElementById('apiKey').value;
+    const model = document.getElementById('modelSelect').value;
+    
     if (key.trim() === "") return alert("Bitte gib einen Key ein.");
+    if (model.trim() === "") return alert("Bitte gib ein gültiges Modell ein.");
+    
     localStorage.setItem('groq_api_key', key.trim());
-    alert("Key erfolgreich gespeichert!");
+    localStorage.setItem('groq_model', model.trim());
+    alert("Einstellungen erfolgreich gespeichert!");
   }
 
   // Tab Logik
@@ -154,13 +172,11 @@
 
     if (!files || files.length === 0) return;
 
-    // Wenn genau 1 Datei hochgeladen wird und es ein Video ist
     if (files.length === 1 && files[0].type.startsWith('video/')) {
       videoPreview.src = URL.createObjectURL(files[0]);
       videoPreview.style.display = 'block';
       videoHint.style.display = 'block';
     } else {
-      // Mehrere Bilder
       for (let i = 0; i < files.length; i++) {
         if (files[i].type.startsWith('image/')) {
           const img = document.createElement('img');
@@ -215,7 +231,9 @@
 
   // Hauptfunktion: KI generiert die Nachricht
   async function generateRizz() {
-    const key = localStorage.getItem('groq_api_key');
+    const key = localStorage.getItem('groq_api_key') || document.getElementById('apiKey').value;
+    const currentModel = document.getElementById('modelSelect').value.trim();
+    
     if (!key) return alert("Speichere zuerst deinen API Key.");
 
     const lang = document.getElementById('langSelect').value;
@@ -240,7 +258,6 @@
         }
       }
 
-      // Prompt für Reply (Zweisprachig)
       if (lang === 'de') {
         systemText = "Du bist ein Dating-Assistent. Lies die angehängten Chat-Screenshots. Schreibe EINE einzige, kurze Antwort, die der Nutzer als nächstes senden kann. ";
       } else {
@@ -264,7 +281,7 @@
       }
     }
 
-    // -- SPICE LEVEL -- (Zweisprachig)
+    // -- SPICE LEVEL -- 
     let spicePrompt = "";
     if (lang === 'de') {
       if (spiceLevel == 1) spicePrompt = "Sei extrem höflich, respektvoll und eher zurückhaltend.";
@@ -291,7 +308,6 @@
     resultDiv.innerText = "";
 
     try {
-      // Wir bauen den Payload zusammen (Text + Alle Bilder)
       let messageContent = [{ type: "text", text: systemText }];
       messageContent = messageContent.concat(imagePayloads);
 
@@ -302,7 +318,7 @@
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          model: "llama-3.2-11b-vision-preview",
+          model: currentModel, // Hier wird jetzt das variable Modell aus dem Eingabefeld genutzt
           messages: [
             {
               role: "user",
