@@ -1,347 +1,420 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wizz AI - Rizz & Opener Generator</title>
-<style>
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    max-width: 600px;
-    margin: 0 auto;
-    padding: 20px;
-    background-color: #121212;
-    color: #ffffff;
-  }
-  .card {
-    background: #1e1e1e;
-    padding: 20px;
-    border-radius: 12px;
-    margin-bottom: 20px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-  }
-  label { display: block; margin-bottom: 8px; font-weight: bold; color: #e0e0e0; }
-  input[type="text"], input[type="password"], input[type="file"], select, textarea {
-    width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 6px;
-    border: 1px solid #444; background: #2c2c2c; color: white; box-sizing: border-box;
-    font-family: inherit;
-  }
-  textarea { resize: vertical; min-height: 80px; }
-  button {
-    background: #6366f1; color: white; border: none; padding: 12px 20px;
-    border-radius: 6px; cursor: pointer; font-size: 16px; width: 100%;
-    font-weight: bold; transition: background 0.3s;
-  }
-  button:hover { background: #4f46e5; }
-  
-  /* Tabs */
-  .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
-  .tab-btn { 
-    flex: 1; background: #2c2c2c; color: #aaa; border: 2px solid #444; 
-    border-radius: 8px; padding: 12px; cursor: pointer; font-weight: bold; transition: 0.3s;
-  }
-  .tab-btn.active { background: #6366f1; color: white; border-color: #6366f1; }
-  
-  /* Media Previews */
-  .preview-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-  .preview-grid img { width: 120px; height: auto; object-fit: contain; border-radius: 8px; border: 1px solid #444; }
-  #profilePreview { max-width: 100%; max-height: 250px; border-radius: 8px; display: none; object-fit: contain; margin-top: 10px; }
-  
-  .slider-container { margin: 25px 0; }
-  input[type="range"] { width: 100%; margin: 10px 0; accent-color: #6366f1; }
-  
-  #result {
-    background: #2c2c2c; padding: 15px; border-radius: 8px; min-height: 80px;
-    white-space: pre-wrap; margin-top: 20px; border: 1px solid #444; font-size: 1.1em; line-height: 1.4;
-  }
-  .loader { display: none; text-align: center; margin: 15px 0; color: #a5b4fc; font-weight: bold; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wizz AI - Rizz & Opener Generator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --accent: #8b5cf6;
+      --accent-hover: #7c3aed;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding: 20px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 20px; }
+    
+    .card { background-color: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    h1 { font-size: 1.5rem; text-align: center; margin-bottom: 5px; color: #a855f7; }
+    p.subtitle { text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px; }
+
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.85rem; color: var(--text-muted); }
+    input, select, textarea {
+      width: 100%; background: #0f172a; border: 1px solid var(--border);
+      color: var(--text); padding: 10px; border-radius: 8px; font-size: 0.95rem; margin-bottom: 15px;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    .drop-zone {
+      border: 2px dashed var(--border); border-radius: 8px; padding: 20px; text-align: center;
+      cursor: pointer; transition: 0.2s; background: #0f172a; margin-bottom: 15px;
+    }
+    .drop-zone:hover { border-color: var(--accent); }
+    #previewImg { max-width: 100%; max-height: 250px; border-radius: 8px; margin-top: 10px; display: none; }
+
+    button {
+      width: 100%; background: linear-gradient(135deg, #a855f7, #6366f1); color: white; border: none;
+      padding: 12px; font-weight: bold; border-radius: 8px; cursor: pointer; font-size: 1rem; transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.9; }
+    button:disabled { background: var(--border); cursor: not-allowed; }
+
+    .log-box {
+      background: #090d16; border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+      font-family: monospace; font-size: 0.8rem; color: #38bdf8; max-height: 120px; overflow-y: auto; margin-top: 15px;
+    }
+    .log-entry { margin-bottom: 4px; }
+    .log-error { color: #f87171; }
+    .log-success { color: #4ade80; }
+
+    .result-box { white-space: pre-wrap; line-height: 1.5; font-size: 0.95rem; margin-top: 15px; }
+    .option-card {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px;
+      position: relative;
+    }
+    .copy-btn {
+      width: auto; position: absolute; right: 10px; top: 10px; padding: 4px 10px; font-size: 0.75rem; background: var(--border);
+    }
+  </style>
 </head>
 <body>
 
-<h2>🔥 Wizz AI - Hugging Face Edition</h2>
+<div class="container">
+  <div class="card">
+    <h1>🔥 Wizz AI - Rizz Generator</h1>
+    <p class="subtitle">Analysiere Screenshots oder Profilbilder und erstelle perfekte Openers</p>
 
-<!-- Einstellungen -->
-<div class="card">
-  <label for="apiKey">Hugging Face Access Token (hf_...):</label>
-  <input type="password" id="apiKey" placeholder="hf_xxxxxxxxxxxxxxxxx">
-  
-  <div style="display: flex; gap: 10px;">
-    <div style="flex: 2;">
-      <label for="modelSelect">Vision Modell:</label>
-      <select id="modelSelect">
-        <option value="meta-llama/Llama-3.2-11B-Vision-Instruct">Llama 3.2 11B Vision (Beste Qualität)</option>
-        <option value="Qwen/Qwen2-VL-7B-Instruct">Qwen2 VL 7B (Schnelles Backup-Modell)</option>
-      </select>
+    <!-- API Konfiguration -->
+    <label for="provider">KI-Anbieter / API:</label>
+    <select id="provider">
+      <option value="groq">Groq API (Empfohlen - Ultraschnell & Kostenlos)</option>
+      <option value="hf">Hugging Face API (Kostenlos)</option>
+    </select>
+
+    <label for="apiKey">Dein API Key:</label>
+    <input type="password" id="apiKey" placeholder="gsk_... (für Groq) oder hf_... (für HuggingFace)">
+    <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: -10px; margin-bottom: 15px;">
+      Groq Key holen: <a href="https://console.groq.com/keys" target="_blank" style="color: #38bdf8;">console.groq.com/keys</a> | 
+      Hugging Face Key: <a href="https://huggingface.co/settings/tokens" target="_blank" style="color: #38bdf8;">huggingface.co/settings/tokens</a>
+    </p>
+
+    <!-- Bild Upload -->
+    <label>Bild hochladen (Chat-Screenshot oder Profilbild):</label>
+    <div class="drop-zone" onclick="document.getElementById('imageInput').click()">
+      <span id="uploadText">📷 Bild hierhin ziehen oder klicken</span>
+      <input type="file" id="imageInput" accept="image/*" style="display: none;">
+      <br>
+      <img id="previewImg" alt="Vorschau">
     </div>
-    <div style="flex: 1;">
-      <label for="langSelect">Sprache:</label>
-      <select id="langSelect">
-        <option value="de">Deutsch 🇩🇪</option>
-        <option value="en">English 🇬🇧</option>
-      </select>
+
+    <!-- Einstellungen -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+      <div>
+        <label for="mode">Modus:</label>
+        <select id="mode">
+          <option value="chat">Chat-Antwort (Screenshot)</option>
+          <option value="opener">Profilbild-Opener (Bio/Fotos)</option>
+        </select>
+      </div>
+      <div>
+        <label for="vibe">Vibe / Vibe-Level:</label>
+        <select id="vibe">
+          <option value="charmant">🌶️ Charmant & Flirty</option>
+          <option value="frech">🔥 Sassy & Frech</option>
+          <option value="smooth">🧊 Smooth & Casual</option>
+          <option value="humor">⚡ Lustig & Kreativ</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="context">Zusatz-Infos (Optional):</label>
+    <textarea id="context" rows="2" placeholder="Z.B.: Sie steht auf Gym, Reisen oder wir haben uns auf Tinder gematcht..."></textarea>
+
+    <button id="generateBtn">🚀 Rizz Generieren</button>
+
+    <!-- Live Status / Debug Log -->
+    <div class="log-box" id="logBox">
+      <div class="log-entry">Bereit. Bitte Bild hochladen und API Key eingeben.</div>
     </div>
   </div>
 
-  <button onclick="saveSettings()" style="background: #10b981; margin-top: 10px;">Einstellungen speichern</button>
-</div>
-
-<!-- Tabs -->
-<div class="tabs">
-  <button class="tab-btn active" id="btn-reply" onclick="switchTab('reply')">💬 Chat-Antwort</button>
-  <button class="tab-btn" id="btn-opener" onclick="switchTab('opener')">🚀 Gesprächs-Starter</button>
-</div>
-
-<!-- TAB 1: Chat Antwort -->
-<div class="card" id="tab-reply">
-  <label for="chatUpload">1. Chat-Screenshot hochladen:</label>
-  <input type="file" id="chatUpload" accept="image/*" onchange="previewChat(event)">
-  
-  <div id="chatPreviewGrid" class="preview-grid"></div>
-</div>
-
-<!-- TAB 2: Gesprächs-Starter (Opener) -->
-<div class="card" id="tab-opener" style="display: none;">
-  <label for="profileUpload">1. Profilbild hochladen:</label>
-  <input type="file" id="profileUpload" accept="image/*" onchange="previewProfile(event)">
-  <img id="profilePreview">
-
-  <label for="personBio" style="margin-top: 15px;">2. Wie ist die Person? (Bio, Hobbys, Vibe...):</label>
-  <textarea id="personBio" placeholder="z.B. Sie liebt Hunde, studiert Kunst und sieht abenteuerlustig aus..."></textarea>
-</div>
-
-<!-- Geteilter Bereich -->
-<div class="card">
-  <div class="slider-container">
-    <label for="spiceSlider">🌶️ Spice-Level einstellen:</label>
-    <div style="text-align: center; margin-bottom: 5px; font-weight: bold; color: #6366f1;" id="spiceValue">3 (Lowkey Rizz)</div>
-    <input type="range" id="spiceSlider" min="1" max="5" value="3" oninput="updateSliderLabel()">
+  <!-- Ergebnis -->
+  <div class="card" id="resultCard" style="display: none;">
+    <h2>💡 Deine Rizz-Optionen:</h2>
+    <div class="result-box" id="resultContent"></div>
   </div>
-
-  <button onclick="generateRizz()" id="generateBtn">🪄 Generieren</button>
-  <div id="loader" class="loader">KI analysiert das Bild... ⏳</div>
-  
-  <div id="result">Warte auf Input...</div>
 </div>
 
 <script>
-  let currentMode = 'reply';
+  // Speicher Key und Provider lokal im Browser
+  const apiKeyInput = document.getElementById('apiKey');
+  const providerSelect = document.getElementById('provider');
+  const imageInput = document.getElementById('imageInput');
+  const previewImg = document.getElementById('previewImg');
+  const uploadText = document.getElementById('uploadText');
+  const logBox = document.getElementById('logBox');
+  const generateBtn = document.getElementById('generateBtn');
 
-  window.onload = () => {
-    const savedKey = localStorage.getItem('hf_api_key');
-    const savedModel = localStorage.getItem('hf_model');
+  // Lade gespeicherte Einstellungen
+  if (localStorage.getItem('wizz_api_key')) apiKeyInput.value = localStorage.getItem('wizz_api_key');
+  if (localStorage.getItem('wizz_provider')) providerSelect.value = localStorage.getItem('wizz_provider');
+
+  apiKeyInput.addEventListener('input', () => localStorage.setItem('wizz_api_key', apiKeyInput.value));
+  providerSelect.addEventListener('change', () => localStorage.setItem('wizz_provider', providerSelect.value));
+
+  let currentCompressedBase64 = null;
+
+  function log(msg, type = 'info') {
+    const div = document.createElement('div');
+    div.className = `log-entry ${type === 'error' ? 'log-error' : type === 'success' ? 'log-success' : ''}`;
+    div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+    logBox.appendChild(div);
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+
+  // Bild auswählen & automatisch komprimieren
+  imageInput.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    log(`Lade Bild (${(file.size / 1024 / 1024).toFixed(2)} MB)...`);
     
-    if (savedKey && savedKey.startsWith('hf_')) {
-      document.getElementById('apiKey').value = savedKey;
+    try {
+      currentCompressedBase64 = await compressImage(file, 1024, 1024, 0.85);
+      previewImg.src = currentCompressedBase64;
+      previewImg.style.display = 'block';
+      uploadText.textContent = `✅ Bild geladen (${file.name})`;
+      log('Bild erfolgreich komprimiert (bereits für API-Übertragung).', 'success');
+    } catch (err) {
+      log(`Fehler bei der Bildverarbeitung: ${err.message}`, 'error');
     }
-    if (savedModel) document.getElementById('modelSelect').value = savedModel;
-  };
+  });
 
-  function saveSettings() {
-    const key = document.getElementById('apiKey').value.trim();
-    const model = document.getElementById('modelSelect').value;
-    
-    if (!key.startsWith('hf_')) return alert("Bitte gib einen gültigen Hugging Face Token ein (beginnt mit hf_).");
-    
-    localStorage.setItem('hf_api_key', key);
-    localStorage.setItem('hf_model', model);
-    alert("Einstellungen erfolgreich gespeichert!");
-  }
-
-  function switchTab(mode) {
-    currentMode = mode;
-    document.getElementById('btn-reply').classList.toggle('active', mode === 'reply');
-    document.getElementById('btn-opener').classList.toggle('active', mode === 'opener');
-    document.getElementById('tab-reply').style.display = mode === 'reply' ? 'block' : 'none';
-    document.getElementById('tab-opener').style.display = mode === 'opener' ? 'block' : 'none';
-    document.getElementById('result').innerText = "Warte auf Input...";
-  }
-
-  function previewChat(event) {
-    const file = event.target.files[0];
-    const grid = document.getElementById('chatPreviewGrid');
-    grid.innerHTML = "";
-    if (file && file.type.startsWith('image/')) {
-      const img = document.createElement('img');
-      img.src = URL.createObjectURL(file);
-      grid.appendChild(img);
-    }
-  }
-
-  function previewProfile(event) {
-    const file = event.target.files[0];
-    const preview = document.getElementById('profilePreview');
-    if (file && file.type.startsWith('image/')) {
-      preview.src = URL.createObjectURL(file);
-      preview.style.display = 'block';
-    }
-  }
-
-  function updateSliderLabel() {
-    const labels = {
-      1: "1 (NPC Mode - Sehr brav & höflich)",
-      2: "2 (Chill Mode - Ganz entspannt & normal)",
-      3: "3 (Lowkey Rizz - Sympathisch & witzig)",
-      4: "4 (W Rizz - Selbstbewusst & flirty)",
-      5: "5 (Demon Time 😈 - Frech, direkt & riskant)"
-    };
-    const val = document.getElementById('spiceSlider').value;
-    document.getElementById('spiceValue').innerText = labels[val];
-  }
-
-  // BILD-KOMPRIMIERUNG: Verhindert Abstürze der Hugging Face API durch zu große Screenshots!
-  function getResizedBase64(file) {
+  // Bild-Komprimierung per Canvas (Verhindert HTTP 413 Payload Error)
+  function compressImage(file, maxWidth, maxHeight, quality) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onload = (event) => {
         const img = new Image();
+        img.src = event.target.result;
         img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const MAX_WIDTH = 800; // Komprimierte Breite für die API
-          const MAX_HEIGHT = 800;
           let width = img.width;
           let height = img.height;
 
           if (width > height) {
-            if (width > MAX_WIDTH) {
-              height *= MAX_WIDTH / width;
-              width = MAX_WIDTH;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
             }
           } else {
-            if (height > MAX_HEIGHT) {
-              width *= MAX_HEIGHT / height;
-              height = MAX_HEIGHT;
+            if (height > maxHeight) {
+              width = Math.round((width * maxHeight) / height);
+              height = maxHeight;
             }
           }
+
+          const canvas = document.createElement('canvas');
           canvas.width = width;
           canvas.height = height;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
-          
-          // Als JPEG komprimieren (80% Qualität)
-          resolve(canvas.toDataURL('image/jpeg', 0.8)); 
+
+          resolve(canvas.toDataURL('image/jpeg', quality));
         };
-        img.src = event.target.result;
+        img.onerror = (err) => reject(err);
       };
-      reader.onerror = error => reject(error);
+      reader.onerror = (err) => reject(err);
     });
   }
 
-  async function generateRizz() {
-    const key = document.getElementById('apiKey').value.trim();
-    const currentModel = document.getElementById('modelSelect').value;
-    
-    if (!key.startsWith('hf_')) return alert("Bitte trage oben deinen gültigen Hugging Face Token ein (hf_...).");
+  // Generieren starten
+  generateBtn.addEventListener('click', async () => {
+    const apiKey = apiKeyInput.value.trim();
+    const provider = providerSelect.value;
+    const mode = document.getElementById('mode').value;
+    const vibe = document.getElementById('vibe').value;
+    const context = document.getElementById('context').value.trim();
 
-    const lang = document.getElementById('langSelect').value;
-    const spiceLevel = document.getElementById('spiceSlider').value;
-    let imagePayloads = [];
-    let systemText = "";
-
-    // -- CHAT ANTWORT --
-    if (currentMode === 'reply') {
-      const file = document.getElementById('chatUpload').files[0];
-      if (!file) return alert("Lade zuerst einen Chat-Screenshot hoch.");
-
-      // Hier wird die Komprimierung angewendet!
-      const b64 = await getResizedBase64(file);
-      imagePayloads.push({ type: "image_url", image_url: { url: b64 } });
-
-      if (lang === 'de') {
-        systemText = "Du bist ein Dating-Assistent. Lies den Screenshot des Chats. Schreibe EINE einzige, kurze Antwort, die der Nutzer als nächstes senden kann. ";
-      } else {
-        systemText = "You are a dating assistant. Read the chat screenshot. Write ONE single, short reply for the user to send. ";
-      }
-    } 
-    // -- OPENER --
-    else {
-      const file = document.getElementById('profileUpload').files[0];
-      const bio = document.getElementById('personBio').value;
-      if (!file) return alert("Lade ein Profilbild hoch.");
-
-      // Hier wird die Komprimierung angewendet!
-      const b64 = await getResizedBase64(file);
-      imagePayloads.push({ type: "image_url", image_url: { url: b64 } });
-
-      if (lang === 'de') {
-        systemText = `Du bist ein Dating-Assistent. Schreibe den perfekten ersten Satz (Opener), um die Person auf dem Bild anzuschreiben. Infos über die Person: "${bio}". `;
-      } else {
-        systemText = `You are a dating assistant. Write the perfect opening line (opener) to message the person in the picture. Info: "${bio}". `;
-      }
+    if (!apiKey) {
+      log('FEHLER: Bitte trage deinen API Key ein!', 'error');
+      alert('Bitte API Key eintragen.');
+      return;
     }
 
-    // -- SPICE LEVEL -- 
-    let spicePrompt = "";
-    if (lang === 'de') {
-      if (spiceLevel == 1) spicePrompt = "Sei extrem höflich und zurückhaltend.";
-      if (spiceLevel == 2) spicePrompt = "Sei entspannt und freundlich.";
-      if (spiceLevel == 3) spicePrompt = "Sei sympathisch, witzig und zeig Charme.";
-      if (spiceLevel == 4) spicePrompt = "Sei sehr selbstbewusst, flirty und necke die Person leicht.";
-      if (spiceLevel == 5) spicePrompt = "Sei extrem direkt, riskant und stark flirty.";
-      systemText += `Tonfall: ${spicePrompt} Gib NUR die reine Nachricht aus. Keine Erklärungen, keine Hashtags.`;
-    } else {
-      if (spiceLevel == 1) spicePrompt = "Be polite and slightly shy.";
-      if (spiceLevel == 2) spicePrompt = "Be relaxed and casual.";
-      if (spiceLevel == 3) spicePrompt = "Be charming and witty.";
-      if (spiceLevel == 4) spicePrompt = "Be highly confident and tease them slightly.";
-      if (spiceLevel == 5) spicePrompt = "Be extremely direct and heavily flirty.";
-      systemText += `Tone: ${spicePrompt} Output ONLY the message. No explanations, no hashtags.`;
+    if (!currentCompressedBase64) {
+      log('FEHLER: Bitte zuerst ein Bild hochladen!', 'error');
+      alert('Bitte zuerst ein Bild hochladen.');
+      return;
     }
 
-    const btn = document.getElementById('generateBtn');
-    const loader = document.getElementById('loader');
-    const resultDiv = document.getElementById('result');
+    generateBtn.disabled = true;
+    generateBtn.textContent = '⏳ Analysiere Bild & generiere...';
+    document.getElementById('resultCard').style.display = 'none';
 
-    btn.disabled = true;
-    loader.style.display = 'block';
-    resultDiv.innerText = "";
+    log(`Starte Generierung via ${provider.toUpperCase()}...`);
+
+    const promptText = `Du bist Wizz AI, ein Top-Dating-Coach für Flirten, Tinder, Instagram & Bumble.
+Analysiere das hochgeladene Bild und erstelle passende Antworten / Nachrichten.
+
+Modus: ${mode === 'chat' ? 'Chat-Antwort auf Screenshot' : 'Erste Nachricht basierend auf Profilbild/Bio'}
+Vibe / Tonfall: ${vibe}
+Zusatzkontext: ${context || 'Keiner'}
+
+ANFORDERUNG AN DIE AUSGABE:
+Erstelle genau 3 verschiedene Antwort-Optionen:
+1. Option 1: Locker & Ausgewogen
+2. Option 2: Frech / Viel Rizz
+3. Option 3: Kreativ & Humorvoll
+
+Gib NUR die 3 Optionen übersichtlich formatiert im folgenden Schema aus:
+
+💡 Option 1 (Locker):
+[Deine Nachricht]
+
+🔥 Option 2 (Frech):
+[Deine Nachricht]
+
+⚡ Option 3 (Humorvoll):
+[Deine Nachricht]`;
 
     try {
-      let messageContent = [{ type: "text", text: systemText }];
-      messageContent = messageContent.concat(imagePayloads);
-
-      // Hugging Face API Endpoint
-      const apiUrl = `https://api-inference.huggingface.co/models/${currentModel}/v1/chat/completions`;
-
-      const response = await fetch(apiUrl, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${key}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          model: currentModel,
-          messages: [
-            {
-              role: "user",
-              content: messageContent
-            }
-          ],
-          max_tokens: 150,
-          temperature: 0.7
-        })
-      });
-
-      const data = await response.json();
-      
-      if (!response.ok) {
-        throw new Error(data.error || data.message || "Unbekannter API Fehler bei Hugging Face.");
-      }
-
-      resultDiv.innerText = data.choices[0].message.content;
-      
-    } catch (error) {
-      // Spezifischer Hinweis, falls das Modell gerade erst hochfährt
-      if (error.message.includes("is currently loading") || error.message.includes("Model too large")) {
-        resultDiv.innerText = "⏳ Das Hugging Face Modell fährt gerade aus dem Ruhezustand hoch. Bitte warte ca. 10-20 Sekunden und klicke nochmal auf 'Generieren'.";
+      let responseText = "";
+      if (provider === 'groq') {
+        responseText = await callGroqAPI(apiKey, promptText, currentCompressedBase64);
       } else {
-        resultDiv.innerText = "❌ Fehler: " + error.message;
+        responseText = await callHuggingFaceAPI(apiKey, promptText, currentCompressedBase64);
       }
+
+      log('Antwort erfolgreich empfangen!', 'success');
+      displayResults(responseText);
+    } catch (err) {
+      log(`API-FEHLER: ${err.message}`, 'error');
     } finally {
-      btn.disabled = false;
-      loader.style.display = 'none';
+      generateBtn.disabled = false;
+      generateBtn.textContent = '🚀 Rizz Generieren';
     }
+  });
+
+  // Groq API Aufruf (mit Modell-Auto-Retry)
+  async function callGroqAPI(apiKey, promptText, base64Image) {
+    const models = [
+      'llama-3.2-11b-vision-instruct',
+      'llama-3.2-90b-vision-instruct',
+      'qwen/qwen3.6-27b',
+      'meta-llama/llama-4-scout-17b-16e-instruct'
+    ];
+
+    let lastError = null;
+
+    for (const model of models) {
+      log(`Probiere Groq Modell: ${model}...`);
+      try {
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: model,
+            messages: [
+              {
+                role: 'user',
+                content: [
+                  { type: 'text', text: promptText },
+                  { type: 'image_url', image_url: { url: base64Image } }
+                ]
+              }
+            ],
+            temperature: 0.8,
+            max_tokens: 800
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error?.message || `HTTP Status ${res.status}`);
+        }
+
+        return data.choices[0].message.content;
+      } catch (err) {
+        log(`Modell ${model} fehlgeschlagen: ${err.message}`, 'error');
+        lastError = err;
+      }
+    }
+
+    throw new Error(`Alle Groq-Modelle fehlgeschlagen. Letzter Fehler: ${lastError?.message}`);
+  }
+
+  // Hugging Face Router API Aufruf (mit Auto-Retry)
+  async function callHuggingFaceAPI(apiKey, promptText, base64Image) {
+    const models = [
+      'meta-llama/Llama-3.2-11B-Vision-Instruct',
+      'Qwen/Qwen2-VL-7B-Instruct'
+    ];
+
+    let lastError = null;
+
+    for (const model of models) {
+      log(`Probiere Hugging Face Router mit Modell: ${model}...`);
+      try {
+        const res = await fetch('https://router.huggingface.co/hf-inference/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: model,
+            messages: [
+              {
+                role: 'user',
+                content: [
+                  { type: 'text', text: promptText },
+                  { type: 'image_url', image_url: { url: base64Image } }
+                ]
+              }
+            ],
+            max_tokens: 800
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error?.message || data.error || `HTTP Status ${res.status}`);
+        }
+
+        return data.choices[0].message.content;
+      } catch (err) {
+        log(`Hugging Face Modell ${model} fehlgeschlagen: ${err.message}`, 'error');
+        lastError = err;
+      }
+    }
+
+    throw new Error(`Alle HF-Modelle fehlgeschlagen. Letzter Fehler: ${lastError?.message}`);
+  }
+
+  // Ergebnisse anzeigen & Kopier-Buttons
+  function displayResults(text) {
+    const card = document.getElementById('resultCard');
+    const container = document.getElementById('resultContent');
+    container.innerHTML = '';
+
+    const options = text.split(/(?=💡|🔥|⚡|Option \d)/gi).filter(opt => opt.trim().length > 0);
+
+    if (options.length === 0) {
+      container.textContent = text;
+    } else {
+      options.forEach(optText => {
+        const box = document.createElement('div');
+        box.className = 'option-card';
+        
+        const textSpan = document.createElement('div');
+        textSpan.textContent = optText.trim();
+        
+        const btn = document.createElement('button');
+        btn.className = 'copy-btn';
+        btn.textContent = '📋 Kopieren';
+        btn.onclick = () => {
+          navigator.clipboard.writeText(optText.trim());
+          btn.textContent = '✅ Kopiert!';
+          setTimeout(() => btn.textContent = '📋 Kopieren', 2000);
+        };
+
+        box.appendChild(btn);
+        box.appendChild(textSpan);
+        container.appendChild(box);
+      });
+    }
+
+    card.style.display = 'block';
+    card.scrollIntoView({ behavior: 'smooth' });
   }
 </script>
 </body>
